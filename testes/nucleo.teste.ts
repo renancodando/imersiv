@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict'
+import { existsSync } from 'node:fs'
 import { test } from 'node:test'
 import { loja } from '../src/dados/loja.ts'
-import { ocasioes } from '../src/dados/ocasioes.ts'
+import { ocasioes, tipos } from '../src/dados/ocasioes.ts'
 import { produtos } from '../src/dados/produtos.ts'
 import { chegaHoje, periodos, promessa, proximaDataEspecial, proximasDatas, relogioDaLoja, taxaPorCep } from '../src/nucleo/entrega.ts'
+import { aplicar, escreverFiltro, lerFiltro, menorPreco, semFiltro, tituloDoFiltro } from '../src/nucleo/filtro.ts'
 import { lerProposta } from '../src/nucleo/personaliza.ts'
 import { crc16, pixCopiaECola } from '../src/nucleo/pix.ts'
-import { filtrar, mensagemDoPedido, precoDe, subtotal, type Estado } from '../src/nucleo/sacola.ts'
+import { mensagemDoPedido, parcelar, precoDe, subtotal, type Estado } from '../src/nucleo/sacola.ts'
 
 const em = (iso: string) => relogioDaLoja('America/Sao_Paulo', new Date(iso))
 
@@ -70,7 +72,7 @@ test('Pix copia e cola tem estrutura, valor e CRC corretos', () => {
 
 const pedido: Estado = {
   itens: [{ produto: 'rosas-no-kraft', tamanho: 'foto', quantidade: 2 }, { produto: 'punhado-de-sol', tamanho: 'caprichado', quantidade: 1 }],
-  extras: ['bombons'], recado: 'Te amo', ocasiao: 'amor', faixa: 0, data: '', cep: '',
+  extras: ['bombons'], recado: 'Te amo', data: '', cep: '', lugar: '',
 }
 
 test('conta da sacola', () => {
@@ -83,16 +85,48 @@ test('mensagem leva tudo que a florista precisa', () => {
     codigo: 'F-1', comprador: 'João', recebedor: 'Ana', telefoneRecebedor: '', retirada: false, data: 'hoje', periodo: 'Tarde',
     endereco: 'Rua A, 10', taxa: 15, surpresa: true, recado: 'Te amo', pagamento: 'Pix',
   }, 'Flor da Ana', pedido)
-  for (const trecho of ['2x *Rosas no kraft*', 'R$ 379,80', 'Caixa de bombons', 'Rua A, 10', 'É surpresa', '"Te amo"', '*Total: R$ 594,60*']) {
+  for (const trecho of ['2x *Buquê de rosas vermelhas no kraft*', 'R$ 379,80', 'Caixa de bombons', 'Rua A, 10', 'É surpresa', '"Te amo"', '*Total: R$ 594,60*']) {
     assert.ok(texto.includes(trecho), trecho)
   }
 })
 
-test('catálogo coerente: toda ocasião tem buquê e vitrine existente', () => {
-  for (const o of ocasioes) {
-    assert.ok(filtrar(o.id, 0).length >= 3, o.id)
-    assert.ok(produtos.find((p) => p.id === o.vitrine)?.ocasioes.includes(o.id), o.vitrine)
+test('parcela só quando cabe, e nunca some centavo', () => {
+  const regra = { maximo: 3, minima: 50 }
+  assert.deepEqual(parcelar(189.9, regra), { vezes: 3, parcela: 63.3 })
+  assert.deepEqual(parcelar(169.9, regra), { vezes: 3, parcela: 56.64 })
+  assert.deepEqual(parcelar(119.9, regra), { vezes: 2, parcela: 59.95 })
+  assert.equal(parcelar(90, regra), null)
+  assert.equal(parcelar(500, { maximo: 1, minima: 50 }), null)
+})
+
+test('catálogo coerente: nenhum balde ou ocasião vazio, e toda foto existe', () => {
+  for (const o of ocasioes) assert.ok(aplicar({ ...semFiltro, ocasiao: o.id }).length >= 3, o.id)
+  for (const t of tipos) {
+    assert.ok(menorPreco(t.id) < Infinity, t.id)
+    assert.ok(produtos.find((p) => p.id === t.foto)?.tipos.includes(t.id), t.foto)
   }
+  for (const p of produtos) for (const sufixo of ['', '-p']) assert.ok(existsSync(`public/fotos/${p.id}${sufixo}.webp`), p.id)
+})
+
+test('busca ignora acento, plural e caixa', () => {
+  const achar = (busca: string) => aplicar({ ...semFiltro, busca }).map((p) => p.id)
+  assert.deepEqual(achar('girassol'), achar('GIRASSÓIS '))
+  assert.ok(achar('girassol').includes('punhado-de-sol'))
+  assert.ok(achar('rosas vermelhas').includes('bracada-de-rosas'))
+  assert.ok(achar('aniversario').length >= 3)
+  assert.deepEqual(achar('geladeira'), [])
+})
+
+test('filtro vai e volta pelo endereço, e lixo na URL não quebra', () => {
+  const filtro = { ...semFiltro, tipo: 'rosas' as const, ate: 250, ordem: 'menor' as const }
+  assert.equal(escreverFiltro(filtro), '/?tipo=rosas&ate=250&ordem=menor')
+  assert.deepEqual(lerFiltro('?tipo=rosas&ate=250&ordem=menor'), filtro)
+  assert.deepEqual(lerFiltro('?tipo=xis&ate=9&ordem=&ocasiao=<b>'), semFiltro)
+  assert.equal(escreverFiltro(semFiltro), '/')
+  const precos = aplicar(filtro).map((p) => p.preco)
+  assert.deepEqual(precos, [...precos].sort((a, b) => a - b))
+  assert.ok(precos.every((p) => p <= 250))
+  assert.equal(tituloDoFiltro(filtro), 'Rosas até R$ 250')
 })
 
 test('link de proposta valida o WhatsApp', () => {

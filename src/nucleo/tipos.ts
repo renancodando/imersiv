@@ -1,14 +1,21 @@
 export type IdOcasiao = 'amor' | 'aniversario' | 'mae' | 'agradecer' | 'casa' | 'homenagem'
 
-export type Seda = 'rosa' | 'manteiga' | 'lilas' | 'menta' | 'pessego' | 'neve'
+export type IdTipo = 'buques' | 'rosas' | 'arranjos' | 'girassois' | 'orquideas' | 'secas'
 
 export interface Ocasiao {
   id: IdOcasiao
-  frase: string
-  curto: string
-  seda: Seda
-  vitrine: string
+  nome: string
+  titulo: string
   recados: string[]
+}
+
+export interface Tipo {
+  id: IdTipo
+  nome: string
+  // foto que enche o balde na entrada da loja
+  foto: string
+  // largura, topo e lado da foto, em % do balde. O que passa da borda some lá dentro
+  encaixe: [largura: number, topo: number, lado: number]
 }
 
 export interface Produto {
@@ -16,8 +23,9 @@ export interface Produto {
   nome: string
   composicao: string
   descricao: string
+  cuidado: string
   preco: number
-  seda: Seda
+  tipos: IdTipo[]
   ocasioes: IdOcasiao[]
   // braço que vem de fora do quadro precisa encostar na borda, senão fica amputado no meio do card
   ancora?: 'esquerda' | 'direita' | 'baixo'
@@ -31,6 +39,7 @@ export interface ItemSacola {
   quantidade: number
 }
 
+// RNCWEB
 export interface Zona {
   nome: string
   de: string
@@ -43,5 +52,3 @@ export interface HorarioDia {
   fecha: number
   corte: number
 }
-
-// RNCWEB
