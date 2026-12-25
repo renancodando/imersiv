@@ -1,0 +1,114 @@
+.produto {
+  display: grid; grid-template-columns: minmax(0, 0.86fr) minmax(0, 1fr); gap: 0 clamp(1.5rem, 4vw, 5rem);
+  padding: 1rem var(--margem) var(--respiro);
+}
+.trilha {
+  grid-column: 1 / -1; display: flex; gap: 1.2rem; padding-bottom: 0.8rem; font-size: 0.95rem;
+  a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--tinta-media); &:hover { color: var(--tinta); } }
+}
+
+.produto__foto {
+  position: sticky; top: calc(var(--altura-topo) + 1rem); grid-row: 2 / span 2; align-self: start; overflow: hidden; height: min(46rem, 100dvh - 11rem); min-height: 26rem; border-radius: 0.9rem; background: var(--ceu);
+  view-transition-name: flor-aberta;
+  img { position: absolute; inset: 6% 7% 4%; width: 86%; height: 90%; object-fit: contain; object-position: center bottom; }
+  &[data-ancora='direita'] img { inset: 7% 0 0 5%; width: 95%; height: 93%; object-position: right bottom; }
+  &[data-ancora='esquerda'] img { inset: 6% 5% 0 0; width: 95%; height: 94%; object-position: left bottom; }
+  &[data-ancora='baixo'] img { inset: 6% 7% auto; height: 96%; }
+}
+
+.produto__ficha {
+  grid-column: 2; display: grid; align-content: start; gap: 1.7rem;
+  header { display: grid; gap: 0.5rem; }
+  h1 { font-size: clamp(1.8rem, 1.3rem + 1.7vw, 3rem); font-weight: 700; line-height: 1.06; letter-spacing: -0.02em; text-wrap: balance; }
+  legend, .bilhete > label, .consulta > label { margin-bottom: 0.5rem; font-size: 1.05rem; font-weight: 600; }
+}
+.produto__preco {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.8rem; margin-top: 0.4rem; font-variant-numeric: tabular-nums;
+  strong { font-size: 2.2rem; font-weight: 700; line-height: 1.1; }
+  span { color: var(--tinta-media); }
+}
+
+.opcoes {
+  min-width: 0;
+  label {
+    position: relative; display: grid; align-content: start; padding: 0.65rem 0.8rem 0.75rem; border: 1.5px solid var(--linha); border-radius: 0.6rem; line-height: 1.25; cursor: pointer;
+    &:hover { border-color: var(--tinta-media); }
+    &:has(:checked) { border-color: var(--tinta); background: var(--ceu-claro); box-shadow: inset 0 0 0 1px var(--tinta); }
+    &:has(:focus-visible) { outline: 3px solid var(--tinta); outline-offset: 2px; }
+  }
+  input { position: absolute; opacity: 0; }
+  strong { font-weight: 600; }
+  span { font-variant-numeric: tabular-nums; }
+  small { margin-top: 0.2rem; color: var(--tinta-media); font-size: 0.86rem; }
+}
+.opcoes--tamanho { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
+.opcoes--dia > div {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(5.7rem, 1fr); gap: 0.5rem; padding: 0.2rem; margin: -0.2rem; overflow-x: auto; scrollbar-width: thin;
+  label { min-height: 3.25rem; }
+}
+
+.consulta {
+  > label { display: block; }
+  output { display: block; margin-top: 0.5rem; color: var(--folha); font-weight: 600; &:empty { display: none; } }
+}
+.consulta__linha {
+  display: flex; flex-wrap: wrap; gap: 0.6rem;
+  input { width: 11rem; min-width: 0; flex: 0 1 auto; height: 3rem; padding: 0 0.9rem; border: 1.5px solid var(--tinta-media); border-radius: 0.5rem; font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+  .botao { flex: none; }
+}
+
+/* o próprio cartão é o campo. Escrever num quadradinho cinza e imaginar o resto não vende recado */
+.bilhete {
+  > label { display: flex; justify-content: space-between; align-items: baseline; small { color: var(--tinta-media); font-weight: 400; font-variant-numeric: tabular-nums; } }
+  textarea {
+    display: block; width: 100%; min-height: 10.5rem; padding: 1.1rem 1.4rem; resize: none; border: 0; border-radius: 0.2rem;
+    background: linear-gradient(transparent 95%, rgb(18 35 63 / 0.1) 0) 0 1.05rem / 100% 2.35rem, #fff;
+    box-shadow: 0 0 0 1px var(--linha), 0 0.7rem 1.4rem -0.6rem rgb(18 35 63 / 0.28); rotate: -0.6deg;
+    color: #1b3f8f; font: 400 1.15rem/2.35rem var(--cursiva);
+    &::placeholder { color: #64718a; font: 400 1rem/2.35rem var(--letra); opacity: 1; }
+    &:focus { outline: 3px solid var(--tinta); outline-offset: 2px; }
+  }
+  ul { display: grid; gap: 0.1rem; margin-top: 0.9rem; }
+  li button { max-width: 100%; min-height: 2.75rem; padding: 0.3rem 0; border: 0; background: none; color: var(--tinta-media); text-align: left; text-decoration: underline; text-decoration-color: var(--linha); text-decoration-thickness: 2px; text-underline-offset: 0.3em; &:hover { color: var(--tinta); text-decoration-color: currentColor; } }
+}
+
+.produto__fecho {
+  display: grid; gap: 0.7rem;
+  p { display: flex; justify-content: space-between; align-items: baseline; }
+  strong { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+}
+
+.produto__detalhes { grid-column: 2; margin-top: 1.4rem; }
+.produto__detalhes, .duvidas {
+  details { border-bottom: 1px solid var(--linha); }
+  summary {
+    display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 3.5rem; font-size: 1.08rem; font-weight: 600; cursor: pointer; list-style: none;
+    &::-webkit-details-marker { display: none; }
+    &::after { content: ''; flex: none; width: 0.6rem; height: 0.6rem; margin-right: 0.3rem; border: solid; border-width: 0 2.5px 2.5px 0; rotate: 45deg; transition: rotate 0.25s; }
+    &:hover { text-decoration: underline; }
+  }
+  details[open] summary::after { rotate: 225deg; }
+  details p { max-width: 62ch; padding-bottom: 1.2rem; color: var(--tinta-media); }
+}
+
+.catalogo--parecidos { padding-top: 0; .flores { margin-top: 1.4rem; } }
+
+/* RNCWEB */
+.barra {
+  position: fixed; z-index: 14; inset: auto 0 0; display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  padding: 0.6rem var(--margem) calc(0.6rem + env(safe-area-inset-bottom)); background: #fff; box-shadow: 0 -0.3rem 1.2rem rgb(18 35 63 / 0.14);
+  p { min-width: 0; line-height: 1.2; }
+  small { display: block; overflow: hidden; color: var(--tinta-media); text-overflow: ellipsis; white-space: nowrap; }
+  strong { font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+  .botao { flex: none; min-width: min(9rem, 38vw); padding-inline: 0.8rem; }
+}
+
+@media (width < 860px) {
+  .produto { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; padding-top: 0; }
+  .trilha { padding: 0; }
+  .produto__foto { position: relative; top: 0; grid-row: auto; height: min(27rem, 58svh); min-height: 0; margin: 0 calc(var(--margem) * -1) 1.3rem; border-radius: 0; }
+  .produto__ficha, .produto__detalhes { grid-column: 1; }
+}
+@media (width < 480px) {
+  .opcoes--tamanho { grid-template-columns: 1fr; label { grid-template-columns: 1fr auto; column-gap: 1rem; } small { grid-column: 1 / -1; } }
+}

@@ -1,63 +1,81 @@
+import { iniciarCalcada } from './componentes/calcada.ts'
 import { iniciarCatalogo } from './componentes/catalogo.ts'
-import { iniciarConsultaCep, iniciarGaveta } from './componentes/gaveta.ts'
-import { iniciarJanela } from './componentes/janela.ts'
-import { iniciarRecado } from './componentes/recado.ts'
-import { iniciarVitrine } from './componentes/vitrine.ts'
+import { iniciarCep, primeiroDia } from './componentes/cep.ts'
+import { iniciarCompra } from './componentes/compra.ts'
+import { iniciarGaveta } from './componentes/gaveta.ts'
 import { loja } from './dados/loja.ts'
-import { iniciarSeda } from './efeitos/seda.ts'
 import { voarParaSacola } from './efeitos/voo.ts'
 import { expediente, promessa, proximaDataEspecial, relogioDaLoja } from './nucleo/entrega.ts'
 import { personalizar } from './nucleo/personaliza.ts'
 import { acharProduto, adicionar, aoMudar, recuperar } from './nucleo/sacola.ts'
-import { busca } from './nucleo/util.ts'
-import { paginaInicial, tituloDaPagina } from './paginas/inicio.ts'
+import { busca, buscaTodos } from './nucleo/util.ts'
+import { paginaInicial, tituloInicial } from './paginas/inicio.ts'
+import { paginaProduto, tituloProduto } from './paginas/produto.ts'
 
+const flor = acharProduto(busca('[data-pagina]')!.dataset.flor ?? '')
 if (personalizar(loja)) {
-  busca('#site')!.innerHTML = paginaInicial(loja)
-  document.title = tituloDaPagina(loja)
+  busca('#site')!.innerHTML = flor ? paginaProduto(loja, flor) : paginaInicial(loja)
+  document.title = flor ? tituloProduto(loja, flor) : tituloInicial(loja)
 }
 recuperar()
 
-const seda = iniciarSeda(busca<HTMLCanvasElement>('.vitrine__seda')!)
 const gaveta = iniciarGaveta()
-const abrirProduto = iniciarJanela(voarParaSacola)
-const pinturas = [iniciarVitrine(seda), iniciarCatalogo(), iniciarRecado(), gaveta.pintar]
+const filtrarPor = iniciarCatalogo()
+const valorDaFlor = flor && iniciarCompra(flor.id, (foto) => {
+  naSacola(foto, flor.nome)
+  setTimeout(gaveta.abrir, 650)
+})
+const pinturas = [gaveta.pintar, iniciarCep(valorDaFlor), iniciarCalcada((ocasiao) => filtrarPor?.(ocasiao))]
 const pintar = () => pinturas.forEach((p) => p())
 aoMudar(pintar)
 pintar()
 
+function naSacola(foto: Element | null, nome: string) {
+  voarParaSacola(foto)
+  busca('[data-voz]')!.textContent = `${nome} na sacola`
+}
+
 function atualizarRelogio() {
   const relogio = relogioDaLoja(loja.fuso)
-  const { texto, resta } = promessa(loja, relogio)
+  const { hoje, texto, resta } = promessa(loja, relogio)
   busca('[data-promessa]')!.textContent = resta ? `${texto}. Faltam ${resta}` : texto
   const especial = proximaDataEspecial(relogio.data)
   busca('[data-data-especial]')!.textContent = especial
     ? `${especial.nome} é dia ${especial.data.split('-').reverse().slice(0, 2).join('/')}. Encomendas abertas`
     : ''
+
+  const dia = primeiroDia()
+  for (const alvo of buscaTodos('[data-chega]')) alvo.textContent = dia ? `Chega ${dia}` : 'Entrega a combinar'
+  const quando = busca('[data-quando]')
+  if (quando && dia) quando.textContent = dia.split(',')[0]!
+  const prazo = busca('[data-combinado-prazo]')
+  if (prazo && hoje) prazo.textContent = `Entrega hoje até ${expediente(loja, relogio.data)!.fecha}h`
+
   busca('[data-dia][aria-current]')?.removeAttribute('aria-current')
-  const hoje = busca(`[data-dia="${relogio.diaSemana}"]`)
-  hoje?.setAttribute('aria-current', 'date')
-  if (hoje && !expediente(loja, relogio.data)) hoje.lastElementChild!.textContent = 'Fechado hoje'
+  const linha = busca(`[data-dia="${relogio.diaSemana}"]`)
+  linha?.setAttribute('aria-current', 'date')
+  if (linha && !expediente(loja, relogio.data)) linha.lastElementChild!.textContent = 'Fechado hoje'
 }
 atualizarRelogio()
 setInterval(atualizarRelogio, 30_000)
 
-iniciarConsultaCep(() => {
-  const { hoje, texto } = promessa(loja, relogioDaLoja(loja.fuso))
-  return hoje ? 'chega hoje' : texto.replace('Pedindo agora, ', '')
-})
-
 // RNCWEB: um ouvinte pros botões espalhados pela página, em vez de um por card
 document.addEventListener('click', (evento) => {
   const alvo = evento.target as Element
-  const abrir = alvo.closest<HTMLElement>('[data-abrir]')
-  if (abrir) return abrirProduto(abrir.dataset.abrir!)
+  if (alvo.closest('#menu a')) busca('#menu')!.hidePopover()
   if (alvo.closest('[data-abrir-sacola]')) return gaveta.abrir()
+  if (alvo.closest('[data-abrir-cep]')) return busca<HTMLDialogElement>('[data-pergunta-cep]')!.showModal()
+
   const levar = alvo.closest<HTMLElement>('[data-levar]')
   if (levar) {
     const id = levar.dataset.levar!
-    voarParaSacola(busca('img', levar.closest('.buque')!))
     adicionar(id)
-    busca('[data-voz]')!.textContent = `${acharProduto(id)!.nome} na sacola`
+    return naSacola(busca('img', levar.closest('.flor')!), acharProduto(id)!.nome)
+  }
+  // a foto clicada vira a foto grande da página seguinte. Só uma por vez, senão o navegador se embola
+  const ver = alvo.closest<HTMLElement>('.flor__ver')
+  if (ver) {
+    for (const item of buscaTodos('.flor, .produto__foto')) item.style.viewTransitionName = 'none'
+    busca('.flor__quadro', ver)!.style.viewTransitionName = 'flor-aberta'
   }
 })

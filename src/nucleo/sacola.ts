@@ -1,18 +1,18 @@
 import { extras, produtos, tamanhos } from '../dados/produtos.ts'
-import type { IdOcasiao, IdTamanho, ItemSacola } from './tipos.ts'
+import { loja } from '../dados/loja.ts'
+import type { IdTamanho, ItemSacola } from './tipos.ts'
 import { reais } from './util.ts'
 
 export interface Estado {
   itens: ItemSacola[]
   extras: string[]
   recado: string
-  ocasiao: IdOcasiao | 'todas'
-  faixa: number
   data: string
   cep: string
+  lugar: string
 }
 
-const inicial: Estado = { itens: [], extras: [], recado: '', ocasiao: 'amor', faixa: 0, data: '', cep: '' }
+const inicial: Estado = { itens: [], extras: [], recado: '', data: '', cep: '', lugar: '' }
 const gaveta = 'rncweb-floricultura'
 
 export const estado: Estado = { ...inicial }
@@ -58,14 +58,19 @@ export function subtotal(e: Estado = estado) {
   return Math.round((flores + mimos) * 100) / 100
 }
 
-export function adicionar(produto: string, tamanho: IdTamanho = 'foto') {
-  const igual = estado.itens.find((i) => i.produto === produto && i.tamanho === tamanho)
-  mudar({
+// a sacola como fica com mais essa flor. A página cota a entrega e o botão compra pela mesma conta
+export function comMais(produto: string, tamanho: IdTamanho = 'foto', mimos?: string[], e: Estado = estado): Estado {
+  const igual = e.itens.find((i) => i.produto === produto && i.tamanho === tamanho)
+  return {
+    ...e,
+    extras: mimos ?? e.extras,
     itens: igual
-      ? estado.itens.map((i) => (i === igual ? { ...i, quantidade: i.quantidade + 1 } : i))
-      : [...estado.itens, { produto, tamanho, quantidade: 1 }],
-  })
+      ? e.itens.map((i) => (i === igual ? { ...i, quantidade: i.quantidade + 1 } : i))
+      : [...e.itens, { produto, tamanho, quantidade: 1 }],
+  }
 }
+
+export const adicionar = (produto: string, tamanho?: IdTamanho, mimos?: string[]) => mudar(comMais(produto, tamanho, mimos))
 
 export function ajustar(posicao: number, passo: number) {
   const itens = estado.itens
@@ -74,8 +79,9 @@ export function ajustar(posicao: number, passo: number) {
   mudar({ itens, extras: itens.length ? estado.extras : [] })
 }
 
-export function filtrar(ocasiao: Estado['ocasiao'], faixa: number) {
-  return produtos.filter((p) => (ocasiao === 'todas' || p.ocasioes.includes(ocasiao)) && (!faixa || p.preco <= faixa))
+export function parcelar(valor: number, regra = loja.parcelas) {
+  const vezes = Math.min(regra.maximo, Math.floor(valor / regra.minima))
+  return vezes > 1 ? { vezes, parcela: Math.ceil((valor * 100) / vezes) / 100 } : null
 }
 
 export interface Pedido {

@@ -12,6 +12,8 @@ export const loja = {
   // só números, com 55 e DDD. Vazio, o pedido abre no WhatsApp de quem está testando
   whatsapp: '',
   instagram: '',
+  // sai no rodapé. Loja sem CNPJ à vista perde cliente desconfiado
+  cnpj: '',
   fuso: 'America/Sao_Paulo',
 
   // domingo a sábado. null é dia fechado
@@ -34,8 +36,14 @@ export const loja = {
     gratisAcimaDe: 300,
   },
 
+  // sem juros. Com maximo 1 o site para de falar em parcela
+  parcelas: { maximo: 3, minima: 50 },
+
   // com a chave preenchida, o fim do pedido mostra QR Code e copia e cola com o valor exato
   pix: { chave: '', titular: '', cidade: '' },
+
+  // nota do perfil da loja no Google, só com número de verdade. Zerado, não aparece
+  google: { nota: 0, total: 0, link: '' },
 
   // vazio, a demonstração mostra textos de exemplo identificados como exemplo
   avaliacoes: [] as { nome: string; texto: string }[],

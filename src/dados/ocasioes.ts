@@ -1,12 +1,10 @@
-import type { Ocasiao } from '../nucleo/tipos.ts'
+import type { Ocasiao, Tipo } from '../nucleo/tipos.ts'
 
 export const ocasioes: Ocasiao[] = [
   {
     id: 'amor',
-    frase: 'meu amor',
-    curto: 'Amor',
-    seda: 'rosa',
-    vitrine: 'bracada-de-rosas',
+    nome: 'Amor',
+    titulo: 'Flores para o seu amor',
     recados: [
       'Não é data nenhuma. É só saudade em forma de flor.',
       'Casa comigo de novo hoje?',
@@ -15,10 +13,8 @@ export const ocasioes: Ocasiao[] = [
   },
   {
     id: 'aniversario',
-    frase: 'um aniversário',
-    curto: 'Aniversário',
-    seda: 'manteiga',
-    vitrine: 'caixa-pessego',
+    nome: 'Aniversário',
+    titulo: 'Flores de aniversário',
     recados: [
       'Mais um ano seu, e a sorte é toda nossa. Parabéns!',
       'Bolo todo mundo traz. Eu trouxe flor. Feliz aniversário!',
@@ -27,10 +23,8 @@ export const ocasioes: Ocasiao[] = [
   },
   {
     id: 'mae',
-    frase: 'minha mãe',
-    curto: 'Mãe',
-    seda: 'lilas',
-    vitrine: 'jardim-rosado',
+    nome: 'Mãe',
+    titulo: 'Flores para sua mãe',
     recados: [
       'Mãe, obrigada por tudo. Não cabe num cartão, então vão as flores.',
       'Pra quem me deu a vida, um pedacinho de jardim.',
@@ -39,10 +33,8 @@ export const ocasioes: Ocasiao[] = [
   },
   {
     id: 'agradecer',
-    frase: 'dizer obrigado',
-    curto: 'Agradecer',
-    seda: 'menta',
-    vitrine: 'manha-amarela',
+    nome: 'Agradecer',
+    titulo: 'Flores para agradecer',
     recados: [
       'Você fez mais do que precisava. Eu vi. Obrigado.',
       'Obrigado pela força. Essas flores são metade do que você merece.',
@@ -51,10 +43,8 @@ export const ocasioes: Ocasiao[] = [
   },
   {
     id: 'casa',
-    frase: 'alegrar a casa',
-    curto: 'Pra casa',
-    seda: 'pessego',
-    vitrine: 'coral-no-vidro',
+    nome: 'Casa',
+    titulo: 'Flores para a casa',
     recados: [
       'Pra casa nova já começar florida.',
       'De mim, pra mim. Eu mereço.',
@@ -63,10 +53,8 @@ export const ocasioes: Ocasiao[] = [
   },
   {
     id: 'homenagem',
-    frase: 'uma despedida',
-    curto: 'Homenagem',
-    seda: 'neve',
-    vitrine: 'lisianto-com-laco',
+    nome: 'Condolências',
+    titulo: 'Flores de condolências',
     recados: [
       'Com todo o nosso carinho, neste momento e nos próximos.',
       'A saudade fica. O amor também. Estamos com vocês.',
@@ -77,9 +65,13 @@ export const ocasioes: Ocasiao[] = [
 
 // RNCWEB · recado pronto bom é o que a pessoa teria coragem de assinar
 
-export const faixas = [
-  { valor: 0, frase: 'qualquer valor' },
-  { valor: 150, frase: 'até R$ 150' },
-  { valor: 250, frase: 'até R$ 250' },
-  { valor: 350, frase: 'até R$ 350' },
+export const tipos: Tipo[] = [
+  { id: 'buques', nome: 'Buquês', foto: 'jardim-rosado', encaixe: [112, 0, 0] },
+  { id: 'rosas', nome: 'Rosas', foto: 'bracada-de-rosas', encaixe: [112, 4, 0] },
+  { id: 'girassois', nome: 'Girassóis', foto: 'punhado-de-sol', encaixe: [118, 0, 12] },
+  { id: 'arranjos', nome: 'Arranjos', foto: 'caixa-pessego', encaixe: [128, 14, 0] },
+  { id: 'orquideas', nome: 'Orquídeas', foto: 'orquidea-no-vaso', encaixe: [118, 2, 0] },
+  { id: 'secas', nome: 'Flores secas', foto: 'seca-que-dura', encaixe: [122, 6, 0] },
 ]
+
+export const faixas = [150, 250, 350]

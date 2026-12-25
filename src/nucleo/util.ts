@@ -23,5 +23,7 @@ export function transicionar(troca: () => void) {
     troca()
     return
   }
-  document.startViewTransition(troca).finished.catch(() => {})
+  const passagem = document.startViewTransition(troca)
+  // clicou em outra coisa no meio da animação? Ela morre quieta, a troca já aconteceu
+  for (const etapa of [passagem.ready, passagem.finished]) etapa.catch(() => {})
 }

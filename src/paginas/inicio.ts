@@ -1,13 +1,11 @@
+import { htmlCalcada } from '../componentes/calcada.ts'
 import { htmlCatalogo } from '../componentes/catalogo.ts'
-import { htmlGaveta } from '../componentes/gaveta.ts'
 import { icone } from '../componentes/icones.ts'
-import { htmlJanela } from '../componentes/janela.ts'
-import { htmlVitrine } from '../componentes/vitrine.ts'
 import type { Loja } from '../dados/loja.ts'
-import { ocasioes } from '../dados/ocasioes.ts'
 import { produtos } from '../dados/produtos.ts'
 import { linkWhatsapp } from '../nucleo/sacola.ts'
 import { limpar } from '../nucleo/util.ts'
+import { enderecoDaLoja, metas, moldura } from './pecas.ts'
 
 const semana = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado']
 
@@ -17,91 +15,65 @@ const exemplos = [
   { nome: 'Cliente de toda semana', texto: 'Escolho pelo celular em dois minutos. Nunca chegou uma flor murcha.' },
 ]
 
-export const tituloDaPagina = (loja: Loja) => `${loja.nome}: flores com entrega no mesmo dia em ${loja.cidade}`
+export const tituloInicial = (loja: Loja) => `${loja.nome}: floricultura em ${loja.cidade} com entrega no mesmo dia`
 
-export function cabecaDaPagina(loja: Loja) {
-  const titulo = limpar(tituloDaPagina(loja))
-  const descricao = limpar(`Buquês, arranjos e orquídeas da ${loja.nome}, em ${loja.cidade}. Escolha a ocasião, escreva o cartão e peça pelo WhatsApp.`)
-  const dados = {
+export const cabecaInicial = (loja: Loja) => metas(loja, {
+  titulo: tituloInicial(loja),
+  descricao: `Buquês, rosas, girassóis e orquídeas com entrega em ${loja.cidade}. Escolha a flor, o dia e escreva o cartão. Pedido pelo WhatsApp.`,
+  caminho: '/',
+  imagem: '/fotos/compartilhar.jpg',
+  dados: {
     '@context': 'https://schema.org',
     '@type': 'Florist',
     name: loja.nome,
-    ...(loja.site && { url: loja.site, image: `${loja.site}/fotos/jardim-rosado.webp` }),
+    ...(loja.site && { url: loja.site, image: `${loja.site}/fotos/compartilhar.jpg` }),
     ...(loja.whatsapp && { telephone: `+${loja.whatsapp}` }),
     address: { '@type': 'PostalAddress', streetAddress: loja.endereco, addressLocality: loja.cidade, addressRegion: loja.estado, addressCountry: 'BR' },
     openingHoursSpecification: loja.horarios.flatMap((h, i) =>
       h ? [{ '@type': 'OpeningHoursSpecification', dayOfWeek: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][i], opens: `${String(h.abre).padStart(2, '0')}:00`, closes: `${h.fecha}:00` }] : [],
     ),
     makesOffer: produtos.map((p) => ({ '@type': 'Offer', price: p.preco, priceCurrency: 'BRL', itemOffered: { '@type': 'Product', name: p.nome, description: p.composicao } })),
-  }
-  return `<title>${titulo}</title>
-    <meta name="description" content="${descricao}" />
-    <meta name="theme-color" content="#14392b" />
-    <meta property="og:type" content="website" />
-    <meta property="og:locale" content="pt_BR" />
-    <meta property="og:title" content="${titulo}" />
-    <meta property="og:description" content="${descricao}" />
-    ${loja.site ? `<meta property="og:image" content="${loja.site}/fotos/compartilhar.jpg" />` : ''}
-    ${loja.demonstracao ? '<meta name="robots" content="noindex" />' : ''}
-    ${loja.site ? `<link rel="canonical" href="${loja.site}/" />` : ''}
-    <script type="application/ld+json">${JSON.stringify(dados).replace(/</g, '\\u003c')}</script>`
+  },
+})
+
+const htmlCombinados = (loja: Loja) => `
+  <ul class="combinados" aria-label="Como a loja trabalha">
+    <li>${icone('relogio')}<p><strong data-combinado-prazo>Entrega no mesmo dia</strong> pedindo dentro do horário</p></li>
+    <li>${icone('foto')}<p><strong>Foto antes de sair</strong> no seu WhatsApp, para aprovar</p></li>
+    <li>${icone('cartao')}<p><strong>Cartão escrito à mão</strong> com o seu recado, sem custo</p></li>
+    <li>${icone('pagar')}<p><strong>Pix ou cartão</strong>${loja.parcelas.maximo > 1 ? ` em até ${loja.parcelas.maximo}x sem juros` : ' de crédito'}</p></li>
+  </ul>`
+
+const htmlEncomendas = (loja: Loja) => {
+  const pedido = (texto: string) => linkWhatsapp(loja.whatsapp, texto)
+  return `
+  <section class="encomendas" id="encomendas" aria-labelledby="titulo-encomendas">
+    <img src="/fotos/casamento.webp" width="1100" height="1650" loading="lazy" alt="Noiva segurando um buquê de copos-de-leite" />
+    <div>
+      <h2 id="titulo-encomendas">Coroas, casamentos e empresas</h2>
+      <p>Esses pedidos têm preço combinado. Conte o que precisa e a florista responde com valor e foto de referência.</p>
+      <ul>
+        <li><a target="_blank" rel="noopener" href="${pedido('Oi! Preciso de uma coroa de flores. O velório é em ')}"><strong>Coroa de flores</strong><span>Com faixa e entrega direto no velório</span>${icone('whatsapp')}</a></li>
+        <li><a target="_blank" rel="noopener" href="${pedido('Oi! Quero um orçamento de flores para casamento. A data é ')}"><strong>Casamento e festa</strong><span>Buquê, mesa, altar e lapela</span>${icone('whatsapp')}</a></li>
+        <li><a target="_blank" rel="noopener" href="${pedido('Oi! Quero flores para a minha empresa. É para ')}"><strong>Empresa</strong><span>Recepção, brinde e data comemorativa</span>${icone('whatsapp')}</a></li>
+      </ul>
+    </div>
+  </section>`
 }
 
-const htmlTopo = (loja: Loja) => `
-  <a class="pular" href="#buques">Ir direto para os buquês</a>
-  <aside class="aviso" aria-label="Prazo de entrega"><span data-promessa>Entrega no mesmo dia em ${limpar(loja.cidade)}</span><span class="aviso__extra" data-data-especial></span></aside>
-  <header class="topo">
-    <a class="marca" href="#inicio">${limpar(loja.nome)}</a>
-    <nav class="menu" aria-label="Principal">
-      <a href="#buques">Buquês</a><a href="#cartao">Cartão</a><a href="#entrega">Entrega</a><a href="#eventos">Eventos</a><a href="#loja">A loja</a>
-    </nav>
-    <button class="botao-sacola" type="button" data-abrir-sacola>
-      ${icone('sacola')}<span>Sacola</span><span class="botao-sacola__conta" data-conta hidden></span>
-    </button>
-  </header>`
-
-const htmlCartao = () => `
-  <section class="recado" id="cartao" aria-labelledby="titulo-cartao">
-    <div class="recado__texto">
-      <h2 id="titulo-cartao">A flor abre a porta. O cartão é o que fica.</h2>
-      <p>Escreva aqui e a gente passa para o papel, à mão, e prende no laço.</p>
-      <label class="campo" for="campo-recado">Seu recado
-        <textarea id="campo-recado" data-recado maxlength="180" rows="3" placeholder="Escreva com as suas palavras"></textarea>
-      </label>
-      <p class="recado__conta"><span data-restam>180</span> letras sobrando</p>
-      <p class="recado__ajuda">Travou? Pegue uma ideia e mude do seu jeito:</p>
-      <ul class="ideias" data-ideias>${ocasioes[0]!.recados.map((r) => `<li><button type="button" data-ideia>${limpar(r)}</button></li>`).join('')}</ul>
-    </div>
-    <div class="recado__mesa" aria-hidden="true">
-      <div class="papelzinho"><p class="papelzinho__letra" data-letra>${limpar(ocasioes[0]!.recados[0]!)}</p></div>
-    </div>
-  </section>`
-
-const htmlEntrega = (loja: Loja) => `
-  <section class="entrega" id="entrega" aria-labelledby="titulo-entrega">
-    <div class="entrega__consulta">
-      <h2 id="titulo-entrega">Será que chega aí?</h2>
-      <p>Coloque o CEP de quem vai receber. A resposta sai na hora, com a taxa.</p>
-      <form class="consulta" data-consulta-cep>
-        <label for="consulta-cep">CEP da entrega</label>
-        <div class="consulta__linha">
-          <input id="consulta-cep" name="cep" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" maxlength="9" required />
-          <button class="botao" type="submit">Consultar</button>
-        </div>
-        <output class="consulta__resposta" data-resposta-cep for="consulta-cep"></output>
-      </form>
-    </div>
-    <dl class="combinados">
-      <div><dt>Foto antes de sair</dt><dd>Você recebe no WhatsApp a foto do buquê pronto. Só sai depois de ficar bonito.</dd></div>
-      <div><dt>Surpresa é surpresa</dt><dd>Marque a opção no pedido e ninguém liga para quem vai receber. Qualquer dúvida, falamos com você.</dd></div>
-      <div><dt>Entrega grátis</dt><dd>${loja.entrega.gratisAcimaDe ? `Em pedidos a partir de R$ ${loja.entrega.gratisAcimaDe}. Abaixo disso, a taxa aparece antes de você fechar.` : 'A taxa aparece antes de você fechar o pedido.'}</dd></div>
-      <div><dt>Faltou alguma flor?</dt><dd>Trocamos por outra do mesmo tom e valor, e avisamos antes de montar.</dd></div>
-    </dl>
-  </section>`
+const htmlElogios = (loja: Loja) => {
+  const avaliacoes = loja.avaliacoes.length ? loja.avaliacoes : loja.demonstracao ? exemplos : []
+  return avaliacoes.length ? `
+  <section class="elogios" aria-labelledby="titulo-elogios">
+    <h2 id="titulo-elogios">Quem já mandou flores</h2>
+    ${loja.google.nota ? `<p class="elogios__google"><strong>${loja.google.nota.toLocaleString('pt-BR')} de 5</strong> em <a target="_blank" rel="noopener" href="${limpar(loja.google.link)}">${loja.google.total} avaliações no Google</a></p>` : ''}
+    <div>${avaliacoes.map((a) => `<blockquote><p>${limpar(a.texto)}</p><footer>${limpar(a.nome)}</footer></blockquote>`).join('')}</div>
+    ${loja.avaliacoes.length ? '' : '<p class="miudo">Textos de exemplo. No site da loja entram as avaliações reais do Google.</p>'}
+  </section>` : ''
+}
 
 const htmlLoja = (loja: Loja) => {
-  const avaliacoes = loja.avaliacoes.length ? loja.avaliacoes : loja.demonstracao ? exemplos : []
-  const local = `${loja.endereco}, ${loja.cidade}${loja.estado ? ` ${loja.estado}` : ''}`
+  const local = enderecoDaLoja(loja)
   return `
   <section class="casa" id="loja" aria-labelledby="titulo-loja">
     <figure class="casa__foto casa__foto--grande"><img src="/fotos/loja-baldes.webp" width="1100" height="733" loading="lazy" alt="Baldes de zinco cheios de flores frescas na entrada da loja" /></figure>
@@ -115,61 +87,31 @@ const htmlLoja = (loja: Loja) => {
       </table>
     </div>
     <figure class="casa__foto casa__foto--pequena"><img src="/fotos/loja-embrulho.webp" width="1200" height="803" loading="lazy" alt="Buquê sendo embrulhado em papel com barbante" /></figure>
-    ${avaliacoes.length ? `
-    <div class="elogios">
-      ${avaliacoes.map((a) => `<blockquote><p>${limpar(a.texto)}</p><footer>${limpar(a.nome)}</footer></blockquote>`).join('')}
-      ${loja.avaliacoes.length ? '' : '<p class="elogios__nota">Textos de exemplo. No site da loja entram as avaliações reais do Google.</p>'}
-    </div>` : ''}
   </section>`
 }
 
-const htmlEventos = (loja: Loja) => `
-  <section class="eventos" id="eventos" aria-labelledby="titulo-eventos">
-    <img src="/fotos/casamento.webp" width="1100" height="1650" loading="lazy" alt="Noiva segurando um buquê de copos-de-leite" />
-    <div>
-      <h2 id="titulo-eventos">Casamento, festa, recepção da empresa</h2>
-      <p>Conte a data, o lugar e quanto quer gastar. A gente devolve uma proposta com foto de referência e flor da estação, sem compromisso.</p>
-      <a class="botao" target="_blank" rel="noopener" href="${linkWhatsapp(loja.whatsapp, `Oi! Quero um orçamento de flores para um evento. A data é `)}">${icone('whatsapp')} Pedir orçamento</a>
-    </div>
-  </section>`
-
-const htmlDuvidas = () => `
-  <section class="duvidas" aria-labelledby="titulo-duvidas">
+const htmlDuvidas = (loja: Loja) => `
+  <section class="duvidas" id="duvidas" aria-labelledby="titulo-duvidas">
     <h2 id="titulo-duvidas">Antes de pedir</h2>
     <div>
       <details name="duvida" open><summary>Como eu pago?</summary><p>Você monta o pedido aqui e ele abre pronto no WhatsApp. Confirmamos as flores do dia e enviamos o Pix ou o link do cartão. O site não cobra nada sozinho.</p></details>
+      <details name="duvida"><summary>Quanto custa a entrega?</summary><p>A taxa aparece assim que você informa o CEP.${loja.entrega.gratisAcimaDe ? ` Em pedidos a partir de R$ ${loja.entrega.gratisAcimaDe}, a entrega é grátis.` : ''}</p></details>
       <details name="duvida"><summary>O buquê chega igual à foto?</summary><p>Chega no mesmo tamanho, no mesmo estilo e nas mesmas cores. Flor muda com a estação, então uma ou outra pode ser trocada por parecida, sempre com aviso.</p></details>
+      <details name="duvida"><summary>E se for surpresa?</summary><p>Marque a opção no pedido e ninguém liga para quem vai receber. Qualquer dúvida, falamos com você.</p></details>
       <details name="duvida"><summary>E se não tiver ninguém em casa?</summary><p>O entregador fala com você antes de sair do endereço. Dá para deixar com o porteiro, com um vizinho ou combinar outro horário.</p></details>
-      <details name="duvida"><summary>Posso marcar para outro dia?</summary><p>Pode. Escolha a data na frase do começo da página ou na hora de fechar. Para datas concorridas, quanto antes melhor.</p></details>
+      <details name="duvida"><summary>Posso marcar para outro dia?</summary><p>Pode. Escolha o dia no começo da página, na página da flor ou na hora de fechar. Para datas concorridas, quanto antes melhor.</p></details>
       <details name="duvida"><summary>Como faço a flor durar mais?</summary><p>Corte dois dedos do cabo na diagonal, troque a água todo dia e deixe longe do sol forte e das frutas.</p></details>
     </div>
   </section>`
 
-const htmlRodape = (loja: Loja) => `
-  <footer class="rodape">
-    <p class="rodape__nome">${limpar(loja.nome)}</p>
-    <p>${limpar(loja.endereco)}, ${limpar(loja.cidade)}</p>
-    <p class="rodape__links">
-      <a target="_blank" rel="noopener" href="${linkWhatsapp(loja.whatsapp, 'Oi! Vim pelo site e queria ajuda para escolher.')}">WhatsApp</a>
-      ${loja.instagram ? `<a target="_blank" rel="noopener" href="https://instagram.com/${limpar(loja.instagram)}">Instagram</a>` : ''}
-      <a href="#entrega">Entrega</a><a href="#eventos">Eventos</a>
-    </p>
-    <p class="assinatura">${loja.demonstracao ? 'Demonstração criada pela' : 'Site criado pela'} <strong>RNC<span>WEB</span></strong></p>
-  </footer>`
-
 // RNCWEB: página inteira numa string só. Serve pro build e pra revestir a demonstração no navegador
-export const paginaInicial = (loja: Loja) => `
-  ${htmlTopo(loja)}
-  <main>
-    ${htmlVitrine(loja)}
+export const paginaInicial = (loja: Loja) => moldura(loja, `
+  <main id="conteudo" data-pagina>
+    ${htmlCalcada(loja)}
+    ${htmlCombinados(loja)}
     ${htmlCatalogo(loja)}
-    ${htmlCartao()}
-    ${htmlEntrega(loja)}
+    ${htmlEncomendas(loja)}
+    ${htmlElogios(loja)}
     ${htmlLoja(loja)}
-    ${htmlEventos(loja)}
-    ${htmlDuvidas()}
-  </main>
-  ${htmlRodape(loja)}
-  ${htmlJanela()}
-  ${htmlGaveta(loja)}
-  <p class="oculto" aria-live="polite" data-voz></p>`
+    ${htmlDuvidas(loja)}
+  </main>`)

@@ -8,8 +8,6 @@ import { acharProduto, ajustar, estado, linkWhatsapp, mensagemDoPedido, mudar, p
 import { busca, buscaTodos, limpar, maiuscula, reais, soNumeros } from '../nucleo/util.ts'
 import { icone } from './icones.ts'
 
-const mascaraCep = (texto: string) => soNumeros(texto).slice(0, 8).replace(/^(\d{5})(\d)/, '$1-$2')
-
 export const htmlGaveta = (l: Loja) => `
   <dialog class="gaveta" data-gaveta aria-labelledby="gaveta-titulo">
     <div class="gaveta__topo">
@@ -77,14 +75,14 @@ export function iniciarGaveta() {
 
   function desenharSacola() {
     if (!estado.itens.length) {
-      parte('sacola').innerHTML = `<div class="gaveta__vazia"><p>Nada por aqui ainda. Escolha um buquê e ele aparece nesta sacola.</p><button class="botao" type="button" data-fechar>Escolher flores</button></div>`
+      parte('sacola').innerHTML = `<div class="gaveta__vazia"><p>Nada por aqui ainda. Escolha uma flor e ela aparece nesta sacola.</p><button class="botao" type="button" data-fechar>Escolher flores</button></div>`
       return
     }
     parte('sacola').innerHTML = `
       <ul class="itens">${estado.itens.map((i, n) => {
         const p = acharProduto(i.produto)!
         return `<li class="item">
-          <span class="item__foto" data-seda="${p.seda}"><img src="/fotos/${p.id}-p.webp" alt="" /></span>
+          <span class="item__foto"><img src="/fotos/${p.id}-p.webp" alt="" /></span>
           <span class="item__nome"><strong>${limpar(p.nome)}</strong><small>${tamanhos.find((t) => t.id === i.tamanho)!.nome}</small></span>
           <span class="item__preco">${reais(precoDe(i.produto, i.tamanho) * i.quantidade)}</span>
           <span class="passos"><button type="button" data-ajuste="-1" data-posicao="${n}" aria-label="Tirar um ${limpar(p.nome)}">${icone('menos')}</button><span>${i.quantidade}</span><button type="button" data-ajuste="1" data-posicao="${n}" aria-label="Mais um ${limpar(p.nome)}">${icone('mais')}</button></span>
@@ -96,7 +94,7 @@ export function iniciarGaveta() {
       <div class="gaveta__fecho">
         <dl class="conta"><div class="conta__total"><dt>Subtotal</dt><dd>${reais(subtotal())}</dd></div></dl>
         ${avisoFrete()}
-        <button class="botao botao--largo" type="button" data-passo-ir="entrega">Escolher a entrega</button>
+        <button class="botao botao--largo" type="button" data-passo-ir="entrega">Continuar para a entrega</button>
       </div>`
   }
 
@@ -114,7 +112,7 @@ export function iniciarGaveta() {
     if (datas.some((d) => d.data === estado.data)) data.value = estado.data
     preencherPeriodos()
     campo<HTMLTextAreaElement>('recado').value = estado.recado
-    if (estado.cep && !campo('cep').value) campo('cep').value = estado.cep
+    if (estado.cep) campo('cep').value = estado.cep
     void conferirCep()
     desenharConta()
   }
@@ -146,6 +144,7 @@ export function iniciarGaveta() {
     aviso.textContent = 'Procurando a rua.'
     const endereco = await buscarCep(cep)
     if (cep !== soNumeros(campo('cep').value)) return
+    if (endereco) mudar({ lugar: endereco.bairro || endereco.cidade })
     aviso.textContent = endereco ? endereco.cidade : 'Não achamos a rua desse CEP. Escreva o endereço completo.'
     if (endereco?.rua) campo('rua').value = [endereco.rua, endereco.bairro, endereco.cidade].filter(Boolean).join(', ')
   }
@@ -246,8 +245,7 @@ export function iniciarGaveta() {
   formulario.addEventListener('input', (evento) => {
     const alvo = evento.target as HTMLInputElement
     if (alvo.name === 'cep') {
-      alvo.value = mascaraCep(alvo.value)
-      if (alvo.value.length === 9) mudar({ cep: alvo.value })
+      if (alvo.value.length === 9 && alvo.value !== estado.cep) mudar({ cep: alvo.value, lugar: '' })
       void conferirCep()
       desenharConta()
     }
@@ -275,27 +273,3 @@ export function iniciarGaveta() {
 }
 
 // RNCWEB
-export function iniciarConsultaCep(resumoData: () => string) {
-  const formulario = busca<HTMLFormElement>('[data-consulta-cep]')!
-  const campo = formulario.elements.namedItem('cep') as HTMLInputElement
-  const resposta = busca('[data-resposta-cep]', formulario)!
-  campo.value = estado.cep
-  campo.addEventListener('input', () => (campo.value = mascaraCep(campo.value)))
-  formulario.addEventListener('submit', async (evento) => {
-    evento.preventDefault()
-    const calculo = taxaPorCep(campo.value, subtotal(), loja.entrega)
-    if (!calculo) {
-      resposta.textContent = 'O CEP tem 8 números. Confira e tente de novo.'
-      return
-    }
-    mudar({ cep: campo.value })
-    if (!calculo.atende) {
-      resposta.textContent = 'Ainda não entregamos nesse CEP. Chame no WhatsApp que a gente tenta dar um jeito.'
-      return
-    }
-    resposta.textContent = 'Procurando o endereço.'
-    const endereco = await buscarCep(campo.value)
-    const lugar = endereco ? [endereco.bairro, endereco.cidade].filter(Boolean).join(', ') : 'Nesse CEP'
-    resposta.textContent = `${lugar}: ${resumoData()}. Entrega ${calculo.taxa ? `por ${reais(calculo.taxa)}` : 'grátis'}.`
-  })
-}
