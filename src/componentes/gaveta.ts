@@ -112,7 +112,7 @@ export function iniciarGaveta() {
     if (datas.some((d) => d.data === estado.data)) data.value = estado.data
     preencherPeriodos()
     campo<HTMLTextAreaElement>('recado').value = estado.recado
-    if (estado.cep && !campo('cep').value) campo('cep').value = estado.cep
+    if (estado.cep) campo('cep').value = estado.cep
     void conferirCep()
     desenharConta()
   }
@@ -143,8 +143,8 @@ export function iniciarGaveta() {
     cepConsultado = cep
     aviso.textContent = 'Procurando a rua.'
     const endereco = await buscarCep(cep)
-    if (endereco) mudar({ lugar: endereco.bairro || endereco.cidade })
     if (cep !== soNumeros(campo('cep').value)) return
+    if (endereco) mudar({ lugar: endereco.bairro || endereco.cidade })
     aviso.textContent = endereco ? endereco.cidade : 'Não achamos a rua desse CEP. Escreva o endereço completo.'
     if (endereco?.rua) campo('rua').value = [endereco.rua, endereco.bairro, endereco.cidade].filter(Boolean).join(', ')
   }
@@ -245,7 +245,7 @@ export function iniciarGaveta() {
   formulario.addEventListener('input', (evento) => {
     const alvo = evento.target as HTMLInputElement
     if (alvo.name === 'cep') {
-      if (alvo.value.length === 9) mudar({ cep: alvo.value })
+      if (alvo.value.length === 9 && alvo.value !== estado.cep) mudar({ cep: alvo.value, lugar: '' })
       void conferirCep()
       desenharConta()
     }

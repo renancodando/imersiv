@@ -51,7 +51,9 @@ export function iniciarCalcada(filtrarPor: (ocasiao: IdOcasiao | '') => void) {
     const cep = campo<HTMLInputElement>('cep').value
     mudar({ data: dia.value })
     filtrarPor(campo<HTMLSelectElement>('ocasiao').value as IdOcasiao | '')
-    if (soNumeros(cep)) busca('[data-achado]', formulario)!.textContent = await consultarCep(cep)
+    if (!soNumeros(cep)) return
+    const texto = await consultarCep(cep)
+    if (texto !== null) busca('[data-achado]', formulario)!.textContent = texto
   })
 
   return () => {

@@ -58,15 +58,19 @@ export function subtotal(e: Estado = estado) {
   return Math.round((flores + mimos) * 100) / 100
 }
 
-export function adicionar(produto: string, tamanho: IdTamanho = 'foto', mimos: string[] = estado.extras) {
-  const igual = estado.itens.find((i) => i.produto === produto && i.tamanho === tamanho)
-  mudar({
-    extras: mimos,
+// a sacola como fica com mais essa flor. A página cota a entrega e o botão compra pela mesma conta
+export function comMais(produto: string, tamanho: IdTamanho = 'foto', mimos?: string[], e: Estado = estado): Estado {
+  const igual = e.itens.find((i) => i.produto === produto && i.tamanho === tamanho)
+  return {
+    ...e,
+    extras: mimos ?? e.extras,
     itens: igual
-      ? estado.itens.map((i) => (i === igual ? { ...i, quantidade: i.quantidade + 1 } : i))
-      : [...estado.itens, { produto, tamanho, quantidade: 1 }],
-  })
+      ? e.itens.map((i) => (i === igual ? { ...i, quantidade: i.quantidade + 1 } : i))
+      : [...e.itens, { produto, tamanho, quantidade: 1 }],
+  }
 }
+
+export const adicionar = (produto: string, tamanho?: IdTamanho, mimos?: string[]) => mudar(comMais(produto, tamanho, mimos))
 
 export function ajustar(posicao: number, passo: number) {
   const itens = estado.itens

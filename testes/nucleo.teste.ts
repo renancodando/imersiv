@@ -8,7 +8,7 @@ import { chegaHoje, periodos, promessa, proximaDataEspecial, proximasDatas, relo
 import { aplicar, escreverFiltro, lerFiltro, menorPreco, semFiltro, tituloDoFiltro } from '../src/nucleo/filtro.ts'
 import { lerProposta } from '../src/nucleo/personaliza.ts'
 import { crc16, pixCopiaECola } from '../src/nucleo/pix.ts'
-import { mensagemDoPedido, parcelar, precoDe, subtotal, type Estado } from '../src/nucleo/sacola.ts'
+import { comMais, mensagemDoPedido, parcelar, precoDe, subtotal, type Estado } from '../src/nucleo/sacola.ts'
 
 const em = (iso: string) => relogioDaLoja('America/Sao_Paulo', new Date(iso))
 
@@ -78,6 +78,21 @@ const pedido: Estado = {
 test('conta da sacola', () => {
   assert.equal(precoDe('punhado-de-sol', 'caprichado'), 159.9)
   assert.equal(subtotal(pedido), 579.6)
+})
+
+test('a página da flor cota a entrega com a flor que está na tela', () => {
+  const vazia: Estado = { itens: [], extras: ['vela'], recado: '', data: '', cep: '', lugar: '' }
+  const taxa = (e: Estado) => {
+    const conta = taxaPorCep('01310100', subtotal(e), { zonas: [], taxaPadrao: 15, gratisAcimaDe: 300 })
+    return conta?.atende && conta.taxa
+  }
+  assert.equal(taxa(vazia), 15)
+  assert.equal(taxa(comMais('cara-de-flor', 'foto', [], vazia)), 0)
+  assert.equal(vazia.itens.length, 0)
+
+  const uma = comMais('rosas-no-kraft', 'foto', [], vazia)
+  assert.deepEqual(uma.extras, [])
+  assert.deepEqual(comMais('rosas-no-kraft', 'foto', [], uma).itens, [{ produto: 'rosas-no-kraft', tamanho: 'foto', quantidade: 2 }])
 })
 
 test('mensagem leva tudo que a florista precisa', () => {

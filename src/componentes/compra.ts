@@ -1,7 +1,7 @@
 import { loja } from '../dados/loja.ts'
 import { extras } from '../dados/produtos.ts'
 import { proximasDatas, relogioDaLoja } from '../nucleo/entrega.ts'
-import { adicionar, estado, mudar, precoDe } from '../nucleo/sacola.ts'
+import { adicionar, comMais, estado, mudar, precoDe, subtotal } from '../nucleo/sacola.ts'
 import type { IdTamanho } from '../nucleo/tipos.ts'
 import { busca, buscaTodos, maiuscula, menosMovimento, reais } from '../nucleo/util.ts'
 import { textoDaParcela } from './flor.ts'
@@ -63,6 +63,9 @@ export function iniciarCompra(id: string, aoComprar: (foto: Element | null) => v
     evento.preventDefault()
     const d = dados()
     mudar({ data: String(d.get('data') ?? ''), recado: recado.value })
+    // digitou o CEP e foi direto no comprar? Vale o que está escrito, não o endereço da semana passada
+    const cep = busca<HTMLInputElement>('#cep-produto', formulario)!.value
+    if (cep.length === 9 && cep !== estado.cep) mudar({ cep, lugar: '' })
     adicionar(id, d.get('tamanho') as IdTamanho, d.getAll('extra') as string[])
     aoComprar(busca('.produto__foto img'))
   })
@@ -72,4 +75,9 @@ export function iniciarCompra(id: string, aoComprar: (foto: Element | null) => v
   new IntersectionObserver(([alvo]) => (barra.hidden = alvo!.isIntersecting || alvo!.boundingClientRect.top < 0)).observe(busca('[data-fecho]')!)
   busca('[data-comprar-barra]', barra)!.addEventListener('click', () => formulario.requestSubmit())
   somar()
+
+  return () => {
+    const d = dados()
+    return subtotal(comMais(id, d.get('tamanho') as IdTamanho, d.getAll('extra') as string[]))
+  }
 }

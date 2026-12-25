@@ -21,7 +21,11 @@ recuperar()
 
 const gaveta = iniciarGaveta()
 const filtrarPor = iniciarCatalogo()
-const pinturas = [gaveta.pintar, iniciarCep(), iniciarCalcada((ocasiao) => filtrarPor?.(ocasiao))]
+const valorDaFlor = flor && iniciarCompra(flor.id, (foto) => {
+  naSacola(foto, flor.nome)
+  setTimeout(gaveta.abrir, 650)
+})
+const pinturas = [gaveta.pintar, iniciarCep(valorDaFlor), iniciarCalcada((ocasiao) => filtrarPor?.(ocasiao))]
 const pintar = () => pinturas.forEach((p) => p())
 aoMudar(pintar)
 pintar()
@@ -29,13 +33,6 @@ pintar()
 function naSacola(foto: Element | null, nome: string) {
   voarParaSacola(foto)
   busca('[data-voz]')!.textContent = `${nome} na sacola`
-}
-
-if (flor) {
-  iniciarCompra(flor.id, (foto) => {
-    naSacola(foto, flor.nome)
-    setTimeout(gaveta.abrir, 650)
-  })
 }
 
 function atualizarRelogio() {
