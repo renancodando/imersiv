@@ -71,9 +71,9 @@ export function iniciarCompra(id: string, aoComprar: (foto: Element | null) => v
   })
 
   // RNCWEB: barra de compra só aparece quando o botão grande sai da tela. Dois botões iguais juntos é ansiedade
-  const barra = busca('[data-barra]')!
-  new IntersectionObserver(([alvo]) => (barra.hidden = alvo!.isIntersecting || alvo!.boundingClientRect.top < 0)).observe(busca('[data-fecho]')!)
-  busca('[data-comprar-barra]', barra)!.addEventListener('click', () => formulario.requestSubmit())
+  const barra = busca('[data-barra]')
+  if (barra) new IntersectionObserver(([alvo]) => (barra.hidden = alvo!.isIntersecting || alvo!.boundingClientRect.top < 0)).observe(busca('[data-fecho]')!)
+  busca('[data-comprar-barra]')?.addEventListener('click', () => formulario.requestSubmit())
   somar()
 
   return () => {

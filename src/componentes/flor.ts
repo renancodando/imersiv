@@ -1,9 +1,14 @@
-import { parcelar } from '../nucleo/sacola.ts'
-import type { Produto } from '../nucleo/tipos.ts'
+import { loja } from '../dados/loja.ts'
+import { acharProduto, linkWhatsapp, parcelar } from '../nucleo/sacola.ts'
+import type { Foto, Produto } from '../nucleo/tipos.ts'
 import { limpar, reais } from '../nucleo/util.ts'
 
-export const fotoDe = (id: string, tamanhos: string, extra = '') =>
-  `<img src="/fotos/${id}-p.webp" srcset="/fotos/${id}-p.webp 620w, /fotos/${id}.webp 1200w" sizes="${tamanhos}" decoding="async" ${extra} />`
+export const fotoDaFlor = (id: string): Foto => acharProduto(id)?.foto ?? { grande: `/fotos/${id}.webp`, pequena: `/fotos/${id}-p.webp`, recortada: true }
+
+export function fotoDe(id: string, tamanhos: string, extra = '') {
+  const { grande, pequena, recortada } = fotoDaFlor(id)
+  return `<img src="${pequena}" srcset="${pequena} 620w, ${grande} 1200w" sizes="${tamanhos}" decoding="async" ${recortada ? '' : 'data-cena'} ${extra} />`
+}
 
 export function textoDaParcela(valor: number) {
   const conta = parcelar(valor)
@@ -18,6 +23,9 @@ export const htmlFlor = (p: Produto) => `
       <h3>${limpar(p.nome)}</h3>
     </a>
     <p class="flor__preco"><strong>${reais(p.preco)}</strong><small>${textoDaParcela(p.preco)}</small></p>
-    <p class="flor__chega" data-chega></p>
-    <button class="botao botao--largo" type="button" data-levar="${p.id}" aria-label="Comprar ${limpar(p.nome)}">Comprar</button>
+    ${p.situacao === 'esgotada'
+      ? `<p class="flor__chega flor__chega--falta">Esgotada hoje</p>
+    <a class="botao botao--claro botao--largo" target="_blank" rel="noopener" href="${linkWhatsapp(loja.whatsapp, `Oi! Quando volta a ter: ${p.nome}?`)}">Perguntar quando volta</a>`
+      : `<p class="flor__chega" data-chega></p>
+    <button class="botao botao--largo" type="button" data-levar="${p.id}" aria-label="Comprar ${limpar(p.nome)}">Comprar</button>`}
   </li>`

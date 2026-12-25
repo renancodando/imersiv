@@ -1,5 +1,5 @@
 import type { Loja } from '../dados/loja.ts'
-import { faixas, ocasioes } from '../dados/ocasioes.ts'
+import { ocasioes } from '../dados/ocasioes.ts'
 import { produtos } from '../dados/produtos.ts'
 import { aplicar, escreverFiltro, lerFiltro, semFiltro, tituloDoFiltro, type Filtro, type Ordem } from '../nucleo/filtro.ts'
 import { linkWhatsapp } from '../nucleo/sacola.ts'
@@ -14,13 +14,13 @@ export const htmlCatalogo = (loja: Loja) => `
       <h2 id="titulo-flores" data-titulo-catalogo tabindex="-1">Mais pedidos</h2>
       <p class="catalogo__conta" data-conta-flores>${produtos.length} opções</p>
       <div class="catalogo__ajustes">
-        <label>Preço<select data-ate><option value="0">Qualquer valor</option>${faixas.map((f) => `<option value="${f}">Até R$ ${f}</option>`).join('')}</select></label>
+        <label>Preço<select data-ate><option value="0">Qualquer valor</option>${loja.faixas.map((f) => `<option value="${f}">Até R$ ${f}</option>`).join('')}</select></label>
         <label>Ordem<select data-ordem><option value="pedidos">Mais pedidos</option><option value="menor">Menor preço</option><option value="maior">Maior preço</option></select></label>
       </div>
     </div>
     <div class="fichas" role="group" aria-label="Filtrar por ocasião">
       <button type="button" data-ocasiao="" aria-pressed="true">Todas</button>
-      ${ocasioes.map((o) => `<button type="button" data-ocasiao="${o.id}" aria-pressed="false">${o.nome}</button>`).join('')}
+      ${ocasioes.map((o) => `<button type="button" data-ocasiao="${o.id}" aria-pressed="false">${limpar(o.nome)}</button>`).join('')}
     </div>
     <p class="catalogo__vazio" data-vazio role="status" hidden></p>
     <ul class="flores" data-flores style="--total:${produtos.length}">

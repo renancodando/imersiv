@@ -14,7 +14,9 @@
   &[data-ancora='direita'] img { inset: 7% 0 0 5%; width: 95%; height: 93%; object-position: right bottom; }
   &[data-ancora='esquerda'] img { inset: 6% 5% 0 0; width: 95%; height: 94%; object-position: left bottom; }
   &[data-ancora='baixo'] img { inset: 6% 7% auto; height: 96%; }
+  img[data-cena] { inset: 0 !important; width: 100% !important; height: 100% !important; object-fit: cover; object-position: center !important; }
 }
+.ausente { display: grid; gap: 1rem; justify-items: start; padding: var(--respiro) var(--margem) 0; h1 { font-size: clamp(2rem, 1.4rem + 2.6vw, 3.6rem); line-height: 1.05; } }
 
 .produto__ficha {
   grid-column: 2; display: grid; align-content: start; gap: 1.7rem;

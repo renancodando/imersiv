@@ -96,6 +96,14 @@ body:has(dialog[open]) { overflow: hidden; }
 }
 .pix__qr { justify-self: center; width: min(14rem, 100%); background: #fff; }
 
+.cupom {
+  summary { display: inline-block; min-height: 2rem; font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+  div { display: flex; gap: 0.5rem; margin-top: 0.4rem; }
+  input { flex: 1; min-width: 0; padding: 0 0.85rem; border: 1.5px solid var(--tinta-media); border-radius: 0.4rem; text-transform: uppercase; }
+  p { margin-top: 0.4rem; font-size: 0.92rem; }
+}
+.recusa { color: var(--carmim-escuro); font-weight: 600; &:empty { display: none; } }
+
 @media (width < 340px) { .dupla, .escolha-dupla { grid-template-columns: 1fr; } }
 
 /* RNCWEB */

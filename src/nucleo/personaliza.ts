@@ -14,16 +14,20 @@ export function lerProposta(parametros: URLSearchParams) {
   }
 }
 
-export function personalizar(loja: Loja) {
-  if (!loja.demonstracao) return false
-  let busca = location.search
+export function buscaDaProposta() {
+  const busca = new URLSearchParams(location.search).has('loja') ? location.search : ''
   try {
-    if (new URLSearchParams(busca).has('loja')) sessionStorage.setItem(chave, busca)
-    else busca = sessionStorage.getItem(chave) ?? ''
+    if (busca) sessionStorage.setItem(chave, busca)
+    return busca || (sessionStorage.getItem(chave) ?? '')
   } catch {
     // sem sessionStorage a personalização dura enquanto o link tiver os parâmetros
+    return busca
   }
-  const proposta = lerProposta(new URLSearchParams(busca))
+}
+
+export function personalizar(loja: Loja) {
+  if (!loja.demonstracao) return false
+  const proposta = lerProposta(new URLSearchParams(buscaDaProposta()))
   if (!proposta.nome) return false
   loja.nome = proposta.nome
   if (proposta.cidade) {

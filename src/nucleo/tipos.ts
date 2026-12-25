@@ -1,6 +1,6 @@
-export type IdOcasiao = 'amor' | 'aniversario' | 'mae' | 'agradecer' | 'casa' | 'homenagem'
-
-export type IdTipo = 'buques' | 'rosas' | 'arranjos' | 'girassois' | 'orquideas' | 'secas'
+// eram listas fechadas. Com painel, quem inventa categoria é a florista, não o TypeScript
+export type IdOcasiao = string
+export type IdTipo = string
 
 export interface Ocasiao {
   id: IdOcasiao
@@ -12,7 +12,7 @@ export interface Ocasiao {
 export interface Tipo {
   id: IdTipo
   nome: string
-  // foto que enche o balde na entrada da loja
+  // id da flor que empresta a foto pro balde
   foto: string
   // largura, topo e lado da foto, em % do balde. O que passa da borda some lá dentro
   encaixe: [largura: number, topo: number, lado: number]
@@ -29,9 +29,43 @@ export interface Produto {
   ocasioes: IdOcasiao[]
   // braço que vem de fora do quadro precisa encostar na borda, senão fica amputado no meio do card
   ancora?: 'esquerda' | 'direita' | 'baixo'
+  // esgotada continua na vitrine sem botão de comprar. Oculta some do site e fica só no painel
+  situacao?: 'esgotada' | 'oculta'
+  // sem isto, usa public/fotos/<id>.webp
+  foto?: Foto
 }
 
-export type IdTamanho = 'foto' | 'caprichado' | 'exagerado'
+export interface Foto {
+  grande: string
+  pequena: string
+  // fundo transparente flutua no quadro. Foto com cenário preenche ele inteiro
+  recortada: boolean
+}
+
+export type IdTamanho = string
+
+export interface Tamanho {
+  id: IdTamanho
+  nome: string
+  detalhe: string
+  fator: number
+}
+
+export interface Adicional {
+  id: string
+  nome: string
+  preco: number
+}
+
+export interface Cupom {
+  codigo: string
+  tipo: 'porcento' | 'valor' | 'entrega'
+  valor: number
+  minimo: number
+  // último dia que vale. Vazio não vence
+  ate: string
+  ativo: boolean
+}
 
 export interface ItemSacola {
   produto: string

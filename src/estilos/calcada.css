@@ -22,7 +22,7 @@
 .achador__resposta { grid-column: 1 / -1; color: var(--folha); font-weight: 600; &:empty { display: none; } }
 
 .baldes {
-  grid-area: baldes; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(0.5rem, 1.6vw, 2rem);
+  grid-area: baldes; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: clamp(0.5rem, 1.6vw, 2rem);
   padding-bottom: 1.1rem;
 }
 .balde a {

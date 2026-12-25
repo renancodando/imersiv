@@ -1,7 +1,6 @@
 import { extras, produtos, tamanhos } from '../dados/produtos.ts'
 import { loja } from '../dados/loja.ts'
 import type { IdTamanho, ItemSacola } from './tipos.ts'
-import { reais } from './util.ts'
 
 export interface Estado {
   itens: ItemSacola[]
@@ -10,9 +9,10 @@ export interface Estado {
   data: string
   cep: string
   lugar: string
+  cupom: string
 }
 
-const inicial: Estado = { itens: [], extras: [], recado: '', data: '', cep: '', lugar: '' }
+const inicial: Estado = { itens: [], extras: [], recado: '', data: '', cep: '', lugar: '', cupom: '' }
 const gaveta = 'rncweb-floricultura'
 
 export const estado: Estado = { ...inicial }
@@ -35,7 +35,10 @@ export function recuperar() {
     const salvo = JSON.parse(localStorage.getItem(gaveta) ?? '{}') as Partial<Estado>
     Object.assign(estado, inicial, salvo)
     // produto que saiu do catálogo não pode voltar assombrando a sacola
-    estado.itens = (salvo.itens ?? []).filter((i) => acharProduto(i.produto) && i.quantidade > 0)
+    estado.itens = (salvo.itens ?? []).filter((i) => {
+      const flor = acharProduto(i.produto)
+      return flor && !flor.situacao && tamanhos.some((t) => t.id === i.tamanho) && i.quantidade > 0
+    })
     estado.extras = (salvo.extras ?? []).filter((id) => extras.some((e) => e.id === id))
   } catch {
     Object.assign(estado, inicial)
@@ -47,7 +50,13 @@ export const acharProduto = (id: string) => produtos.find((p) => p.id === id)
 export function precoDe(idProduto: string, idTamanho: IdTamanho) {
   const base = acharProduto(idProduto)?.preco ?? 0
   const fator = tamanhos.find((t) => t.id === idTamanho)?.fator ?? 1
-  return fator === 1 ? base : Math.round((base * fator) / 10) * 10 - 0.1
+  return precoNoTamanho(base, fator)
+}
+
+// fecha em 9,90. Abaixo de 20 reais esse arredondamento come o preço inteiro, então fica no centavo
+export function precoNoTamanho(base: number, fator: number) {
+  const cheio = base * fator
+  return fator === 1 || cheio < 20 ? Math.round(cheio * 100) / 100 : Math.round(cheio / 10) * 10 - 0.1
 }
 
 export const quantidadeTotal = (e: Estado = estado) => e.itens.reduce((soma, i) => soma + i.quantidade, 0)
@@ -59,7 +68,7 @@ export function subtotal(e: Estado = estado) {
 }
 
 // a sacola como fica com mais essa flor. A página cota a entrega e o botão compra pela mesma conta
-export function comMais(produto: string, tamanho: IdTamanho = 'foto', mimos?: string[], e: Estado = estado): Estado {
+export function comMais(produto: string, tamanho: IdTamanho = tamanhos[0]!.id, mimos?: string[], e: Estado = estado): Estado {
   const igual = e.itens.find((i) => i.produto === produto && i.tamanho === tamanho)
   return {
     ...e,
@@ -84,51 +93,6 @@ export function parcelar(valor: number, regra = loja.parcelas) {
   return vezes > 1 ? { vezes, parcela: Math.ceil((valor * 100) / vezes) / 100 } : null
 }
 
-export interface Pedido {
-  codigo: string
-  comprador: string
-  recebedor: string
-  telefoneRecebedor: string
-  retirada: boolean
-  data: string
-  periodo: string
-  endereco: string
-  taxa: number
-  surpresa: boolean
-  recado: string
-  pagamento: string
-}
-
-// RNCWEB: a florista lê isso com a mão molhada e a tesoura na outra. Curto e na ordem de montar
-export function mensagemDoPedido(p: Pedido, nomeLoja: string, e: Estado = estado) {
-  const valor = subtotal(e)
-  const linhas = [
-    `Oi! Quero fechar este pedido na *${nomeLoja}* (${p.codigo})`,
-    '',
-    ...e.itens.map((i) => {
-      const tamanho = tamanhos.find((t) => t.id === i.tamanho)!
-      return `${i.quantidade}x *${acharProduto(i.produto)!.nome}*, ${tamanho.nome.toLowerCase()}: ${reais(precoDe(i.produto, i.tamanho) * i.quantidade)}`
-    }),
-    ...e.extras.map((id) => {
-      const extra = extras.find((x) => x.id === id)!
-      return `1x ${extra.nome}: ${reais(extra.preco)}`
-    }),
-    '',
-    p.retirada ? `*Retirada na loja:* ${p.data}, ${p.periodo}` : `*Entrega:* ${p.data}, ${p.periodo}`,
-    !p.retirada && `*Endereço:* ${p.endereco}`,
-    `*Quem recebe:* ${p.recebedor}${p.telefoneRecebedor ? `, ${p.telefoneRecebedor}` : ''}`,
-    p.surpresa && '*É surpresa:* não liguem para quem vai receber, falem comigo.',
-    '',
-    p.recado ? `*Cartão:* "${p.recado}"` : '*Cartão:* sem recado',
-    '',
-    `Flores e mimos: ${reais(valor)}`,
-    !p.retirada && `Entrega: ${p.taxa ? reais(p.taxa) : 'grátis'}`,
-    `*Total: ${reais(valor + p.taxa)}*`,
-    `Pagamento: ${p.pagamento}`,
-    '',
-    `Quem está enviando: ${p.comprador}`,
-  ]
-  return linhas.filter((l) => l !== false).join('\n')
-}
-
 export const linkWhatsapp = (numero: string, texto: string) => `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`
+
+// RNCWEB
