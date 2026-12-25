@@ -170,11 +170,13 @@ export function iniciarGaveta() {
       pagamento: d.pagamento!,
     }, loja.nome)
     const link = linkWhatsapp(loja.whatsapp, texto)
-    window.open(link, '_blank', 'noopener')
-    mostrarPronto(codigo, link, total, d.pagamento === 'Pix')
+    // o navegador de dentro do Instagram bloqueia janela nova calado. Sem conferir, o cliente jura que pediu
+    const conversa = window.open(link, '_blank')
+    if (conversa) conversa.opener = null
+    mostrarPronto(codigo, link, total, d.pagamento === 'Pix', !!conversa)
   }
 
-  function mostrarPronto(codigo: string, link: string, total: number, querPix: boolean) {
+  function mostrarPronto(codigo: string, link: string, total: number, querPix: boolean, abriu: boolean) {
     const { chave, titular, cidade } = loja.pix
     const pix = querPix && chave ? pixCopiaECola({ chave, titular: titular || loja.nome, cidade: cidade || loja.cidade, valor: total, pedido: codigo }) : ''
     let qr = ''
@@ -186,8 +188,8 @@ export function iniciarGaveta() {
     }
     parte('pronto').innerHTML = `
       <p class="pronto__total">${reais(total)}</p>
-      <p>Seu pedido ${codigo} abriu no WhatsApp. Toque em enviar por lá para a loja receber e confirmar as flores do dia.</p>
-      <a class="botao botao--largo" href="${link}" target="_blank" rel="noopener">${icone('whatsapp')} Abrir o WhatsApp de novo</a>
+      <p>${abriu ? `Seu pedido ${codigo} abriu no WhatsApp. Toque em enviar por lá` : `Falta enviar o pedido ${codigo}. Abra o WhatsApp no botão abaixo e toque em enviar`} para a loja receber e confirmar as flores do dia.</p>
+      <a class="botao botao--largo" href="${link}" target="_blank" rel="noopener">${icone('whatsapp')} ${abriu ? 'Abrir o WhatsApp de novo' : 'Abrir o WhatsApp'}</a>
       ${pix ? `<div class="pix"><h3>Pix com o valor certo</h3><p>Pague depois que a loja confirmar.</p><div class="pix__qr">${qr}</div><textarea readonly rows="3" aria-label="Pix copia e cola">${limpar(pix)}</textarea><button class="botao botao--claro botao--largo" type="button" data-copiar-pix>Copiar código Pix</button></div>` : ''}
       ${querPix && !chave && loja.demonstracao ? '<p class="miudo">Com a chave Pix da loja cadastrada, o QR Code com o valor exato aparece aqui.</p>' : ''}
       <button class="ligacao" type="button" data-novo>Terminei, limpar a sacola</button>`
