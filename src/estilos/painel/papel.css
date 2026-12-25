@@ -1,0 +1,23 @@
+#papel { display: none; }
+
+@media print {
+  html, body.painel { min-height: 0; background: #fff; font-size: 12pt; }
+  body.painel > :not(#papel) { display: none !important; }
+  body.painel > #papel { display: block; }
+  .folha { break-after: page; color: #000; &:last-child { break-after: auto; } }
+  .folha--comanda {
+    font-size: 12pt; line-height: 1.4;
+    header, footer { display: flex; justify-content: space-between; gap: 1rem; padding: 0 0 3mm; border-bottom: 2px solid #000; }
+    header { strong { font-size: 24pt; line-height: 1; } span { text-align: right; font-weight: 600; } }
+    footer { margin-top: 6mm; padding: 3mm 0 0; border: 0; border-top: 2px solid #000; }
+    ul { margin: 4mm 0; font-size: 15pt; } h3 { margin: 4mm 0 0.5mm; font-size: 10pt; font-weight: 500; }
+  }
+  .folha__quem { font-size: 16pt; font-weight: 700; }
+  .folha__alerta { margin-top: 2mm; padding: 2mm; border: 2px solid #000; font-weight: 700; }
+  /* cartão A6 deitado, no papel bom que a loja já usa. Por isso sai só tinta, sem fundo */
+  .folha--cartao {
+    display: grid; grid-template-rows: auto 1fr auto; height: 104mm; padding: 11mm 13mm 9mm; font: 400 var(--recado, 18pt) / 1.9 var(--cursiva);
+    .folha__recado { align-self: center; text-align: center; text-wrap: balance; } footer { text-align: right; font: 500 9pt var(--letra); }
+  }
+}
+/* RNCWEB */

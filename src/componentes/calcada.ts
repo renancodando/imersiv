@@ -16,10 +16,13 @@ const htmlBalde = ({ id, nome, foto, encaixe: [largura, topo, lado] }: (typeof t
   <li class="balde" style="--vez:${ordem};--largura:${largura}%;--topo:${topo}%;--lado:${lado}%">
     <a href="/?tipo=${id}#flores" data-filtro-link>
       <span class="balde__flores">${fotoDe(foto, '(width < 760px) 44vw, 17vw', `alt="" ${ordem < 3 ? 'fetchpriority="high"' : ''}`)}</span>
-      <span class="balde__corpo"><strong>${nome}</strong></span>
+      <span class="balde__corpo"><strong>${limpar(nome)}</strong></span>
       <span class="balde__preco">desde ${reais(menorPreco(id))}</span>
     </a>
   </li>`
+
+// balde sem flor nenhuma não vai pra calçada. Mais de seis no computador vira feira livre
+const baldesCheios = () => tipos.filter((t) => Number.isFinite(menorPreco(t.id))).slice(0, 6)
 
 export const htmlCalcada = (l: Loja) => `
   <section class="calcada" id="inicio" aria-labelledby="titulo-inicio">
@@ -34,7 +37,7 @@ export const htmlCalcada = (l: Loja) => `
       <button class="botao" type="submit">Ver flores</button>
       <output class="achador__resposta" data-achado></output>
     </form>
-    <ul class="baldes" aria-label="Tipos de flor">${tipos.map(htmlBalde).join('')}</ul>
+    <ul class="baldes" aria-label="Tipos de flor">${baldesCheios().map(htmlBalde).join('')}</ul>
   </section>`
 
 export function iniciarCalcada(filtrarPor: (ocasiao: IdOcasiao | '') => void) {

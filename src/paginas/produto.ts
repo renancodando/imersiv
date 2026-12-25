@@ -1,5 +1,5 @@
 import { htmlConsultaCep } from '../componentes/cep.ts'
-import { fotoDe, htmlFlor, textoDaParcela } from '../componentes/flor.ts'
+import { fotoDaFlor, fotoDe, htmlFlor, textoDaParcela } from '../componentes/flor.ts'
 import { icone } from '../componentes/icones.ts'
 import type { Loja } from '../dados/loja.ts'
 import { ocasioes, tipos } from '../dados/ocasioes.ts'
@@ -15,29 +15,44 @@ export const cabecaProduto = (loja: Loja, p: Produto) => metas(loja, {
   titulo: tituloProduto(loja, p),
   descricao: `${p.composicao}, por ${reais(p.preco)}. Entrega em ${loja.cidade}, com cartão escrito à mão.`,
   caminho: `/flores/${p.id}`,
-  imagem: `/fotos/${p.id}.webp`,
+  imagem: fotoDaFlor(p.id).grande,
   dados: {
     '@context': 'https://schema.org',
     '@type': 'Product',
     name: p.nome,
     description: `${p.composicao}. ${p.descricao}`,
-    ...(loja.site && { image: `${loja.site}/fotos/${p.id}.webp` }),
-    offers: { '@type': 'Offer', price: p.preco, priceCurrency: 'BRL', availability: 'https://schema.org/InStock', ...(loja.site && { url: `${loja.site}/flores/${p.id}` }) },
+    ...(loja.site && { image: loja.site + fotoDaFlor(p.id).grande }),
+    offers: { '@type': 'Offer', price: p.preco, priceCurrency: 'BRL', availability: `https://schema.org/${p.situacao === 'esgotada' ? 'OutOfStock' : 'InStock'}`, ...(loja.site && { url: `${loja.site}/flores/${p.id}` }) },
   },
 })
 
 // parecido de verdade: soma ocasião e tipo em comum. Sortear "relacionados" é empurrar orquídea pra quem quer rosa
 function parecidos(p: Produto) {
   const pontos = (q: Produto) => q.tipos.filter((t) => p.tipos.includes(t)).length * 2 + q.ocasioes.filter((o) => p.ocasioes.includes(o)).length
-  return produtos.filter((q) => q !== p).sort((a, b) => pontos(b) - pontos(a)).slice(0, 4)
+  return produtos.filter((q) => q !== p && !q.situacao).sort((a, b) => pontos(b) - pontos(a)).slice(0, 4)
 }
+
+// endereço velho de flor que saiu do catálogo ainda circula em conversa de WhatsApp. Não pode dar de cara com erro
+export const paginaAusente = (loja: Loja) => moldura(loja, `
+  <main class="ausente" id="conteudo" data-pagina>
+    <h1>Essa flor saiu do catálogo</h1>
+    <p>Flor muda com a estação. Veja o que tem agora ou peça parecido no WhatsApp.</p>
+    <p><a class="botao" href="/#flores">Ver as flores de hoje</a></p>
+  </main>
+  <section class="catalogo catalogo--parecidos" aria-labelledby="titulo-parecidos">
+    <h2 id="titulo-parecidos">Mais pedidos</h2>
+    <ul class="flores">${produtos.filter((p) => !p.situacao).slice(0, 4).map(htmlFlor).join('')}</ul>
+  </section>`)
+
+export const cabecaAusente = (loja: Loja) => metas(loja, { titulo: `Flor fora do catálogo | ${loja.nome}`, descricao: 'Essa flor saiu do catálogo.', caminho: '/', imagem: '/fotos/compartilhar.jpg', dados: {}, fora: true })
 
 export function paginaProduto(loja: Loja, p: Produto) {
   const tipo = tipos.find((t) => t.id === p.tipos.at(-1))!
-  const recados = ocasioes.filter((o) => p.ocasioes.includes(o.id)).map((o) => o.recados[0]!).slice(0, 3)
+  const esgotada = p.situacao === 'esgotada'
+  const recados = ocasioes.filter((o) => p.ocasioes.includes(o.id)).flatMap((o) => o.recados.slice(0, 1)).slice(0, 3)
   return moldura(loja, `
   <main class="produto" id="conteudo" data-pagina data-flor="${p.id}">
-    <nav class="trilha" aria-label="Você está em"><a href="/">Início</a><a href="/?tipo=${tipo.id}#flores">${tipo.nome}</a></nav>
+    <nav class="trilha" aria-label="Você está em"><a href="/">Início</a><a href="/?tipo=${tipo.id}#flores">${limpar(tipo.nome)}</a></nav>
     <div class="produto__foto" data-ancora="${p.ancora ?? ''}">${fotoDe(p.id, '(width < 860px) 100vw, 50vw', `alt="${limpar(p.nome)}" fetchpriority="high"`)}</div>
     <form class="produto__ficha" data-compra>
       <header>
@@ -47,7 +62,7 @@ export function paginaProduto(loja: Loja, p: Produto) {
       </header>
       <fieldset class="opcoes opcoes--tamanho">
         <legend>Tamanho</legend>
-        ${tamanhos.map((t, i) => `<label><input type="radio" name="tamanho" value="${t.id}" ${i ? '' : 'checked'} /><strong>${t.nome}</strong><span>${reais(precoDe(p.id, t.id))}</span><small>${t.detalhe}</small></label>`).join('')}
+        ${tamanhos.map((t, i) => `<label><input type="radio" name="tamanho" value="${t.id}" ${i ? '' : 'checked'} /><strong>${limpar(t.nome)}</strong><span>${reais(precoDe(p.id, t.id))}</span><small>${limpar(t.detalhe)}</small></label>`).join('')}
       </fieldset>
       <fieldset class="opcoes opcoes--dia">
         <legend>Dia da entrega</legend>
@@ -61,11 +76,11 @@ export function paginaProduto(loja: Loja, p: Produto) {
       </div>
       <fieldset class="mimos mimos--duplo">
         <legend>Levar junto</legend>
-        ${extras.map((x) => `<label><input type="checkbox" name="extra" value="${x.id}" /><span>${x.nome}</span><span>${reais(x.preco)}</span></label>`).join('')}
+        ${extras.map((x) => `<label><input type="checkbox" name="extra" value="${x.id}" /><span>${limpar(x.nome)}</span><span>${reais(x.preco)}</span></label>`).join('')}
       </fieldset>
       <div class="produto__fecho" data-fecho>
         <p>Total sem a entrega <strong data-total>${reais(p.preco)}</strong></p>
-        <button class="botao botao--largo" type="submit">Comprar</button>
+        <button class="botao botao--largo" type="submit" ${esgotada ? 'disabled' : ''}>${esgotada ? 'Esgotada hoje' : 'Comprar'}</button>
         <a class="botao botao--claro botao--largo" data-zap-produto target="_blank" rel="noopener" href="${linkWhatsapp(loja.whatsapp, `Oi! Tenho uma dúvida sobre: ${p.nome}.`)}">${icone('whatsapp')} Tirar uma dúvida</a>
       </div>
     </form>
@@ -79,7 +94,7 @@ export function paginaProduto(loja: Loja, p: Produto) {
     <h2 id="titulo-parecidos">Flores parecidas</h2>
     <ul class="flores">${parecidos(p).map(htmlFlor).join('')}</ul>
   </section>
-  <div class="barra" role="region" aria-label="Comprar" data-barra hidden><p><small>${limpar(p.nome)}</small><strong data-total>${reais(p.preco)}</strong></p><button class="botao" type="button" data-comprar-barra>Comprar</button></div>`, `Oi! Tenho uma dúvida sobre: ${p.nome}.`)
+  ${esgotada ? '' : `<div class="barra" role="region" aria-label="Comprar" data-barra hidden><p><small>${limpar(p.nome)}</small><strong data-total>${reais(p.preco)}</strong></p><button class="botao" type="button" data-comprar-barra>Comprar</button></div>`}`, `Oi! Tenho uma dúvida sobre: ${p.nome}.`)
 }
 
 // RNCWEB

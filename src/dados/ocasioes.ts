@@ -73,5 +73,3 @@ export const tipos: Tipo[] = [
   { id: 'orquideas', nome: 'Orquídeas', foto: 'orquidea-no-vaso', encaixe: [118, 2, 0] },
   { id: 'secas', nome: 'Flores secas', foto: 'seca-que-dura', encaixe: [122, 6, 0] },
 ]
-
-export const faixas = [150, 250, 350]

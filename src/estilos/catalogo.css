@@ -46,6 +46,7 @@
   &[data-ancora='direita'] img { inset: 8% 0 0 7%; width: 93%; height: 92%; object-position: right bottom; transform-origin: 100% 100%; }
   &[data-ancora='esquerda'] img { inset: 6% 7% 0 0; width: 93%; height: 94%; object-position: left bottom; transform-origin: 0 100%; }
   &[data-ancora='baixo'] img { inset: 8% 7% auto; height: 95%; }
+  img[data-cena] { inset: 0 !important; width: 100% !important; height: 100% !important; object-fit: cover; object-position: center !important; }
   .flor__ver:hover & img, .flor__ver:focus-visible & img { transform: scale(1.05); }
 }
 .flor__preco {
@@ -55,6 +56,8 @@
   small { color: var(--tinta-media); font-size: 0.92rem; }
 }
 .flor__chega { min-height: 1.5em; margin-bottom: 0.4rem; color: var(--folha); font-weight: 600; }
+
+.flor__chega--falta { color: var(--tinta-media); }
 
 /* RNCWEB: o último quadro estica até fechar a linha, pra grade nunca terminar banguela */
 .sob-medida {

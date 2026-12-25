@@ -6,9 +6,10 @@ import { ocasioes, tipos } from '../src/dados/ocasioes.ts'
 import { produtos } from '../src/dados/produtos.ts'
 import { chegaHoje, periodos, promessa, proximaDataEspecial, proximasDatas, relogioDaLoja, taxaPorCep } from '../src/nucleo/entrega.ts'
 import { aplicar, escreverFiltro, lerFiltro, menorPreco, semFiltro, tituloDoFiltro } from '../src/nucleo/filtro.ts'
+import { mensagemDoPedido, montarPedido } from '../src/nucleo/pedidos.ts'
 import { lerProposta } from '../src/nucleo/personaliza.ts'
 import { crc16, pixCopiaECola } from '../src/nucleo/pix.ts'
-import { comMais, mensagemDoPedido, parcelar, precoDe, subtotal, type Estado } from '../src/nucleo/sacola.ts'
+import { comMais, parcelar, precoDe, precoNoTamanho, subtotal, type Estado } from '../src/nucleo/sacola.ts'
 
 const em = (iso: string) => relogioDaLoja('America/Sao_Paulo', new Date(iso))
 
@@ -72,7 +73,7 @@ test('Pix copia e cola tem estrutura, valor e CRC corretos', () => {
 
 const pedido: Estado = {
   itens: [{ produto: 'rosas-no-kraft', tamanho: 'foto', quantidade: 2 }, { produto: 'punhado-de-sol', tamanho: 'caprichado', quantidade: 1 }],
-  extras: ['bombons'], recado: 'Te amo', data: '', cep: '', lugar: '',
+  extras: ['bombons'], recado: 'Te amo', data: '', cep: '', lugar: '', cupom: '',
 }
 
 test('conta da sacola', () => {
@@ -81,7 +82,7 @@ test('conta da sacola', () => {
 })
 
 test('a página da flor cota a entrega com a flor que está na tela', () => {
-  const vazia: Estado = { itens: [], extras: ['vela'], recado: '', data: '', cep: '', lugar: '' }
+  const vazia: Estado = { itens: [], extras: ['vela'], recado: '', data: '', cep: '', lugar: '', cupom: '' }
   const taxa = (e: Estado) => {
     const conta = taxaPorCep('01310100', subtotal(e), { zonas: [], taxaPadrao: 15, gratisAcimaDe: 300 })
     return conta?.atende && conta.taxa
@@ -96,13 +97,20 @@ test('a página da flor cota a entrega com a flor que está na tela', () => {
 })
 
 test('mensagem leva tudo que a florista precisa', () => {
-  const texto = mensagemDoPedido({
-    codigo: 'F-1', comprador: 'João', recebedor: 'Ana', telefoneRecebedor: '', retirada: false, data: 'hoje', periodo: 'Tarde',
-    endereco: 'Rua A, 10', taxa: 15, surpresa: true, recado: 'Te amo', pagamento: 'Pix',
-  }, 'Flor da Ana', pedido)
-  for (const trecho of ['2x *Buquê de rosas vermelhas no kraft*', 'R$ 379,80', 'Caixa de bombons', 'Rua A, 10', 'É surpresa', '"Te amo"', '*Total: R$ 594,60*']) {
+  const feito = montarPedido({
+    id: 'x', codigo: 'F23456', comprador: { nome: 'João', telefone: '11 98888-7777' }, recebedor: { nome: 'Ana', telefone: '' }, surpresa: true, retirada: false,
+    data: '2026-06-10', periodo: 'Tarde', endereco: { cep: '01310-100', rua: 'Rua A', numero: '10', complemento: '' }, itens: pedido.itens, extras: pedido.extras, recado: 'Te amo', pagamento: 'Pix', cupom: '',
+  }, null)
+  const texto = mensagemDoPedido(feito, 'Flor da Ana', '2026-06-10')
+  for (const trecho of ['2x *Buquê de rosas vermelhas no kraft*', 'R$ 379,80', 'Caixa de bombons', 'Rua A, nº 10', 'É surpresa', '"Te amo"', 'Entrega: grátis', 'hoje (10/06)', '11 98888-7777', '*Total: R$ 579,60*']) {
     assert.ok(texto.includes(trecho), trecho)
   }
+})
+
+test('tamanho maior de flor barata nunca sai por preço negativo', () => {
+  assert.equal(precoNoTamanho(3, 1.35), 4.05)
+  assert.equal(precoNoTamanho(189.9, 1.35), 259.9)
+  assert.equal(precoNoTamanho(189.9, 1), 189.9)
 })
 
 test('parcela só quando cabe, e nunca some centavo', () => {

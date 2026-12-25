@@ -1,0 +1,11 @@
+{
+  "name": "Painel da floricultura",
+  "short_name": "Painel",
+  "lang": "pt-BR",
+  "start_url": "/painel",
+  "scope": "/painel",
+  "display": "standalone",
+  "background_color": "#f4f7fc",
+  "theme_color": "#12233f",
+  "icons": [{ "src": "/icone.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

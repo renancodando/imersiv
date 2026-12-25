@@ -68,6 +68,7 @@
   grid-column: 1 / -1; padding: 1.2rem 5rem 0 0; border-top: 1px solid var(--linha); color: var(--tinta-media); font-size: 0.92rem;
   strong { padding: 0.2rem 0.5rem; border-radius: 0.25rem; background: #071424; color: #fff; font-weight: 700; }
   strong span { color: #ff9a3d; }
+  a { margin-left: 0.9rem; text-decoration: underline; text-underline-offset: 0.2em; }
 }
 
 @media (width < 1000px) {

@@ -1,4 +1,5 @@
-import { faixas, ocasioes, tipos } from '../dados/ocasioes.ts'
+import { loja } from '../dados/loja.ts'
+import { ocasioes, tipos } from '../dados/ocasioes.ts'
 import { produtos } from '../dados/produtos.ts'
 import type { IdOcasiao, IdTipo, Produto } from './tipos.ts'
 
@@ -22,7 +23,7 @@ export function lerFiltro(endereco: string): Filtro {
   return {
     tipo: tipos.find((t) => t.id === p.get('tipo'))?.id ?? '',
     ocasiao: ocasioes.find((o) => o.id === p.get('ocasiao'))?.id ?? '',
-    ate: faixas.includes(ate) ? ate : 0,
+    ate: loja.faixas.includes(ate) ? ate : 0,
     busca: (p.get('busca') ?? '').trim().slice(0, 60),
     ordem: ordem === 'menor' || ordem === 'maior' ? ordem : 'pedidos',
   }

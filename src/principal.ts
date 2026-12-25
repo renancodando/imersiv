@@ -3,21 +3,32 @@ import { iniciarCatalogo } from './componentes/catalogo.ts'
 import { iniciarCep, primeiroDia } from './componentes/cep.ts'
 import { iniciarCompra } from './componentes/compra.ts'
 import { iniciarGaveta } from './componentes/gaveta.ts'
+import { aplicarConteudo, soPublico, type Conteudo } from './dados/conteudo.ts'
 import { loja } from './dados/loja.ts'
 import { voarParaSacola } from './efeitos/voo.ts'
+import { lerDemonstracao } from './nucleo/demonstracao.ts'
+import { reenviarPendentes } from './nucleo/envio.ts'
 import { expediente, promessa, proximaDataEspecial, relogioDaLoja } from './nucleo/entrega.ts'
 import { personalizar } from './nucleo/personaliza.ts'
 import { acharProduto, adicionar, aoMudar, recuperar } from './nucleo/sacola.ts'
 import { busca, buscaTodos } from './nucleo/util.ts'
 import { paginaInicial, tituloInicial } from './paginas/inicio.ts'
-import { paginaProduto, tituloProduto } from './paginas/produto.ts'
+import { paginaAusente, paginaProduto, tituloProduto } from './paginas/produto.ts'
 
-const flor = acharProduto(busca('[data-pagina]')!.dataset.flor ?? '')
-if (personalizar(loja)) {
-  busca('#site')!.innerHTML = flor ? paginaProduto(loja, flor) : paginaInicial(loja)
+// com banco, o servidor manda junto o conteúdo com que escreveu a página. Na demonstração, vale o que foi mexido no painel
+const servido = busca('#dados-da-loja')
+if (servido) aplicarConteudo(JSON.parse(servido.textContent!) as Partial<Conteudo>)
+const mexido = lerDemonstracao()?.conteudo
+if (mexido) aplicarConteudo({ ...mexido, ...(mexido.produtos && { produtos: soPublico(mexido as Conteudo).produtos }) })
+
+const pedida = /^\/flores\/([\w-]+)/.exec(location.pathname)?.[1]
+const flor = pedida ? acharProduto(pedida) : undefined
+if (personalizar(loja) || mexido) {
+  busca('#site')!.innerHTML = flor ? paginaProduto(loja, flor) : pedida ? paginaAusente(loja) : paginaInicial(loja)
   document.title = flor ? tituloProduto(loja, flor) : tituloInicial(loja)
 }
 recuperar()
+reenviarPendentes()
 
 const gaveta = iniciarGaveta()
 const filtrarPor = iniciarCatalogo()

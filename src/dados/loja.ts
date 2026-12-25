@@ -36,6 +36,9 @@ export const loja = {
     gratisAcimaDe: 300,
   },
 
+  // degraus do filtro de preço no catálogo
+  faixas: [150, 250, 350],
+
   // sem juros. Com maximo 1 o site para de falar em parcela
   parcelas: { maximo: 3, minima: 50 },
 

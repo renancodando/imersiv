@@ -1,4 +1,4 @@
-import type { IdTamanho, Produto } from '../nucleo/tipos.ts'
+import type { Adicional, Produto, Tamanho } from '../nucleo/tipos.ts'
 
 // a ordem daqui é a ordem de "mais pedidos" na vitrine. Vendeu muito, sobe
 export const produtos: Produto[] = [
@@ -151,13 +151,13 @@ export const produtos: Produto[] = [
   },
 ]
 
-export const tamanhos: { id: IdTamanho; nome: string; detalhe: string; fator: number }[] = [
+export const tamanhos: Tamanho[] = [
   { id: 'foto', nome: 'Como na foto', detalhe: 'igualzinho ao que você está vendo', fator: 1 },
   { id: 'caprichado', nome: 'Caprichado', detalhe: 'cerca de um terço a mais de flor', fator: 1.35 },
   { id: 'exagerado', nome: 'Exagerado', detalhe: 'quase o dobro, para fazer cena', fator: 1.75 },
 ]
 
-export const extras = [
+export const extras: Adicional[] = [
   { id: 'bombons', nome: 'Caixa de bombons', preco: 39.9 },
   { id: 'vaso', nome: 'Vaso de vidro', preco: 45 },
   { id: 'espumante', nome: 'Espumante', preco: 89.9 },

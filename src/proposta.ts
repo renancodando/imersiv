@@ -11,28 +11,35 @@ let espera = 0
 
 const dados = () => lerProposta(new URLSearchParams(new FormData(formulario) as unknown as Record<string, string>))
 
-function montarLink() {
+function montarLink(caminho = '/') {
   const { nome, cidade, whatsapp } = dados()
-  const link = new URL('/', location.origin)
+  const link = new URL(caminho, location.origin)
   if (nome) link.searchParams.set('loja', nome)
   if (nome && cidade) link.searchParams.set('cidade', cidade)
   if (nome && whatsapp) link.searchParams.set('whats', whatsapp)
   return link.href
 }
 
-const textoPadrao = (link: string) => {
+const textoPadrao = (link: string, painel: string) => {
   const { nome } = dados()
   return `Oi! Aqui é da RNCWEB. Montei um site de demonstração ${nome ? `com o nome da ${nome}` : 'para floriculturas'} e queria te mostrar:
 
 ${link}
 
-O cliente escolhe a ocasião, escreve o cartão, vê a taxa pelo CEP e o pedido chega pronto no seu WhatsApp, com endereço, data e valor. Posso te mostrar em 5 minutos?`
+O cliente escolhe a ocasião, escreve o cartão, vê a taxa pelo CEP e o pedido chega pronto no seu WhatsApp, com endereço, data e valor.
+
+E este é o painel onde você cuida de tudo, pode mexer à vontade que é de teste:
+
+${painel}
+
+Posso te mostrar em 5 minutos?`
 }
 
 function atualizar() {
   const link = montarLink()
-  if (!editouMensagem) mensagem.value = textoPadrao(link)
+  if (!editouMensagem) mensagem.value = textoPadrao(link, montarLink('/painel'))
   busca<HTMLAnchorElement>('[data-enviar]')!.href = linkWhatsapp(dados().whatsapp, mensagem.value)
+  busca<HTMLAnchorElement>('[data-painel]')!.href = montarLink('/painel')
   clearTimeout(espera)
   // recarregar o iframe a cada tecla transforma o notebook em secador de cabelo
   espera = window.setTimeout(() => previa.contentWindow?.location.replace(link), 500)

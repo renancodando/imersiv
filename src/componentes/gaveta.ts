@@ -2,10 +2,15 @@ import qrcode from 'qrcode-generator'
 import type { Loja } from '../dados/loja.ts'
 import { loja } from '../dados/loja.ts'
 import { extras, tamanhos } from '../dados/produtos.ts'
+import { conferirCupom, fecharConta } from '../nucleo/conta.ts'
 import { buscarCep, periodos, proximasDatas, relogioDaLoja, taxaPorCep } from '../nucleo/entrega.ts'
+import { acharCupom, registrarPedido } from '../nucleo/envio.ts'
+import { mensagemDoPedido, montarPedido, novoCodigo, pagamentos, Recusa, type Encomenda } from '../nucleo/pedidos.ts'
 import { pixCopiaECola } from '../nucleo/pix.ts'
-import { acharProduto, ajustar, estado, linkWhatsapp, mensagemDoPedido, mudar, precoDe, quantidadeTotal, subtotal } from '../nucleo/sacola.ts'
+import { acharProduto, ajustar, estado, linkWhatsapp, mudar, precoDe, quantidadeTotal, subtotal } from '../nucleo/sacola.ts'
 import { busca, buscaTodos, limpar, maiuscula, reais, soNumeros } from '../nucleo/util.ts'
+import type { Cupom } from '../nucleo/tipos.ts'
+import { fotoDaFlor } from './flor.ts'
 import { icone } from './icones.ts'
 
 export const htmlGaveta = (l: Loja) => `
@@ -39,9 +44,18 @@ export const htmlGaveta = (l: Loja) => `
         </div>
       </div>
       <label class="campo">Recado do cartão<textarea name="recado" rows="3" maxlength="180" placeholder="Pode deixar em branco"></textarea></label>
-      <label class="campo">Seu nome<input name="comprador" required maxlength="80" autocomplete="name" /></label>
-      <label class="campo">Pagamento<select name="pagamento"><option>Pix</option><option>Cartão de crédito, por link</option><option>Dinheiro</option></select></label>
+      <div class="dupla">
+        <label class="campo">Seu nome<input name="comprador" required maxlength="80" autocomplete="name" /></label>
+        <label class="campo">Seu WhatsApp<input name="whatsapp" type="tel" required maxlength="20" autocomplete="tel-national" placeholder="(11) 99999-9999" pattern="(\\D*\\d){10,13}\\D*" title="DDD e número" /></label>
+      </div>
+      <label class="campo">Pagamento<select name="pagamento">${pagamentos.map((p) => `<option>${p}</option>`).join('')}</select></label>
+      <details class="cupom">
+        <summary>Tenho um cupom</summary>
+        <div><input name="cupom" maxlength="20" autocomplete="off" autocapitalize="characters" aria-label="Código do cupom" /><button class="botao botao--claro" type="button" data-usar-cupom>Usar</button></div>
+        <p data-aviso-cupom role="status"></p>
+      </details>
       <div class="gaveta__fecho">
+        <p class="recusa" data-recusa role="alert"></p>
         <dl class="conta" data-conta-entrega></dl>
         <button class="botao botao--largo" type="submit">${icone('whatsapp')} Enviar pedido no WhatsApp</button>
         <p class="miudo">${l.demonstracao ? 'Demonstração: o pedido abre no WhatsApp para você ver como chega. Nada é cobrado.' : 'Você confirma tudo com a loja antes de pagar.'}</p>
@@ -59,6 +73,7 @@ export function iniciarGaveta() {
   const parte = (nome: Passo) => busca(`[data-passo="${nome}"]`, gaveta)!
   const campo = <T extends HTMLElement = HTMLInputElement>(nome: string) => formulario.elements.namedItem(nome) as unknown as T
   let cepConsultado = ''
+  let cupom: Cupom | null = null
 
   const retirada = () => new FormData(formulario).get('modo') === 'retirada'
   const taxaAtual = () => (retirada() ? { atende: true as const, zona: '', taxa: 0 } : taxaPorCep(campo('cep').value, subtotal(), loja.entrega))
@@ -82,14 +97,14 @@ export function iniciarGaveta() {
       <ul class="itens">${estado.itens.map((i, n) => {
         const p = acharProduto(i.produto)!
         return `<li class="item">
-          <span class="item__foto"><img src="/fotos/${p.id}-p.webp" alt="" /></span>
-          <span class="item__nome"><strong>${limpar(p.nome)}</strong><small>${tamanhos.find((t) => t.id === i.tamanho)!.nome}</small></span>
+          <span class="item__foto"><img src="${fotoDaFlor(p.id).pequena}" alt="" /></span>
+          <span class="item__nome"><strong>${limpar(p.nome)}</strong><small>${limpar(tamanhos.find((t) => t.id === i.tamanho)!.nome)}</small></span>
           <span class="item__preco">${reais(precoDe(i.produto, i.tamanho) * i.quantidade)}</span>
           <span class="passos"><button type="button" data-ajuste="-1" data-posicao="${n}" aria-label="Tirar um ${limpar(p.nome)}">${icone('menos')}</button><span>${i.quantidade}</span><button type="button" data-ajuste="1" data-posicao="${n}" aria-label="Mais um ${limpar(p.nome)}">${icone('mais')}</button></span>
         </li>`
       }).join('')}</ul>
       <fieldset class="mimos"><legend>Vai mais alguma coisa junto?</legend>
-        ${extras.map((x) => `<label><input type="checkbox" data-extra="${x.id}" ${estado.extras.includes(x.id) ? 'checked' : ''} /><span>${x.nome}</span><span>${reais(x.preco)}</span></label>`).join('')}
+        ${extras.map((x) => `<label><input type="checkbox" data-extra="${x.id}" ${estado.extras.includes(x.id) ? 'checked' : ''} /><span>${limpar(x.nome)}</span><span>${reais(x.preco)}</span></label>`).join('')}
       </fieldset>
       <div class="gaveta__fecho">
         <dl class="conta"><div class="conta__total"><dt>Subtotal</dt><dd>${reais(subtotal())}</dd></div></dl>
@@ -115,6 +130,8 @@ export function iniciarGaveta() {
     if (estado.cep) campo('cep').value = estado.cep
     void conferirCep()
     desenharConta()
+    campo('cupom').value = estado.cupom
+    if (estado.cupom && !cupom) void usarCupom(estado.cupom)
   }
 
   function preencherPeriodos() {
@@ -125,11 +142,30 @@ export function iniciarGaveta() {
   function desenharConta() {
     const resposta = taxaAtual()
     const taxa = resposta?.atende ? resposta.taxa : 0
+    // tirou flor da sacola e caiu do mínimo? O cupom cai junto
+    if (cupom && conferirCupom(cupom, subtotal(), relogioDaLoja(loja.fuso).data)) cupom = null
+    const conta = fecharConta(subtotal(), taxa, cupom)
     const texto = retirada() ? 'Retirada na loja' : !resposta ? 'Coloque o CEP' : !resposta.atende ? 'Fora da área' : taxa ? reais(taxa) : 'Grátis'
     busca('[data-conta-entrega]', gaveta)!.innerHTML = `
       <div><dt>Flores e mimos</dt><dd>${reais(subtotal())}</dd></div>
-      <div><dt>Entrega</dt><dd>${texto}</dd></div>
-      <div class="conta__total"><dt>Total</dt><dd>${reais(subtotal() + taxa)}</dd></div>`
+      ${conta.desconto ? `<div><dt>Cupom ${limpar(cupom!.codigo)}</dt><dd>menos ${reais(conta.desconto)}</dd></div>` : ''}
+      <div><dt>Entrega</dt><dd>${taxa && !conta.entrega ? 'Grátis no cupom' : texto}</dd></div>
+      <div class="conta__total"><dt>Total</dt><dd>${reais(conta.total)}</dd></div>`
+  }
+
+  async function usarCupom(codigo: string) {
+    const aviso = busca('[data-aviso-cupom]', gaveta)!
+    const limpo = codigo.trim().toUpperCase()
+    cupom = null
+    if (limpo) {
+      aviso.textContent = 'Conferindo.'
+      const achado = await acharCupom(limpo).catch(() => null)
+      const motivo = conferirCupom(achado, subtotal(), relogioDaLoja(loja.fuso).data)
+      aviso.textContent = motivo || 'Cupom aplicado.'
+      if (!motivo) cupom = achado
+    } else aviso.textContent = ''
+    mudar({ cupom: cupom?.codigo ?? '' })
+    desenharConta()
   }
 
   async function conferirCep() {
@@ -151,28 +187,36 @@ export function iniciarGaveta() {
 
   function enviar() {
     const d = Object.fromEntries(new FormData(formulario)) as Record<string, string>
-    const resposta = taxaAtual()
-    const taxa = resposta?.atende ? resposta.taxa : 0
-    const total = Math.round((subtotal() + taxa) * 100) / 100
-    const codigo = `F${Date.now().toString(36).slice(-5).toUpperCase()}`
-    const texto = mensagemDoPedido({
-      codigo, taxa,
-      comprador: d.comprador!.trim(),
-      recebedor: d.recebedor!.trim(),
-      telefoneRecebedor: d.telefone?.trim() ?? '',
-      retirada: retirada(),
-      data: campo<HTMLSelectElement>('data').selectedOptions[0]!.text.toLowerCase() + ` (${d.data!.split('-').reverse().join('/')})`,
-      periodo: d.periodo!,
-      endereco: [d.rua, d.numero && `nº ${d.numero}`, d.complemento].filter(Boolean).join(', ') + (d.cep ? `, CEP ${d.cep}` : ''),
+    const encomenda: Encomenda = {
+      id: crypto.randomUUID(),
+      codigo: novoCodigo(),
+      comprador: { nome: d.comprador!.trim(), telefone: d.whatsapp!.trim() },
+      recebedor: { nome: d.recebedor!.trim(), telefone: d.telefone?.trim() ?? '' },
       surpresa: !!d.surpresa && !retirada(),
+      retirada: retirada(),
+      data: d.data!,
+      periodo: d.periodo!,
+      endereco: { cep: d.cep ?? '', rua: d.rua?.trim() ?? '', numero: d.numero?.trim() ?? '', complemento: d.complemento?.trim() ?? '' },
+      itens: estado.itens,
+      extras: estado.extras,
       recado: d.recado!.trim(),
       pagamento: d.pagamento!,
-    }, loja.nome)
-    const link = linkWhatsapp(loja.whatsapp, texto)
-    // o navegador de dentro do Instagram bloqueia janela nova calado. Sem conferir, o cliente jura que pediu
-    const conversa = window.open(link, '_blank')
-    if (conversa) conversa.opener = null
-    mostrarPronto(codigo, link, total, d.pagamento === 'Pix', !!conversa)
+      cupom: cupom?.codigo ?? '',
+    }
+    const recusa = busca('[data-recusa]', gaveta)!
+    try {
+      const pedido = montarPedido(encomenda, cupom)
+      const link = linkWhatsapp(loja.whatsapp, mensagemDoPedido(pedido, loja.nome, relogioDaLoja(loja.fuso).data))
+      // o navegador de dentro do Instagram bloqueia janela nova calado. Sem conferir, o cliente jura que pediu
+      const conversa = window.open(link, '_blank')
+      if (conversa) conversa.opener = null
+      registrarPedido(encomenda, pedido)
+      recusa.textContent = ''
+      mostrarPronto(pedido.codigo, link, pedido.conta.total, d.pagamento === 'Pix', !!conversa)
+    } catch (erro) {
+      if (!(erro instanceof Recusa)) throw erro
+      recusa.textContent = erro.message
+    }
   }
 
   function mostrarPronto(codigo: string, link: string, total: number, querPix: boolean, abriu: boolean) {
@@ -208,8 +252,10 @@ export function iniciarGaveta() {
       busca(`[data-posicao="${posicao}"][data-ajuste="${passoAjuste}"]`, gaveta)?.focus()
       return
     }
+    if (alvo.closest('[data-usar-cupom]')) return usarCupom(campo('cupom').value)
     if (alvo.closest('[data-novo]')) {
-      mudar({ itens: [], extras: [], recado: '' })
+      cupom = null
+      mudar({ itens: [], extras: [], recado: '', cupom: '' })
       gaveta.close()
       return
     }
