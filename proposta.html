@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#071424" />
+    <title>Montar proposta | RNCWEB</title>
+    <link rel="icon" href="/icone.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/estilos/proposta.css" />
+    <script type="module" src="/src/proposta.ts"></script>
+  </head>
+  <body>
+    <main class="bancada">
+      <section class="bancada__lado">
+        <p class="logo">RNC<span>WEB</span></p>
+        <h1>Mostre a loja pronta, com o nome dela na porta</h1>
+        <p>Preencha com os dados da floricultura. O link abre o site já com o nome, a cidade e o WhatsApp dela.</p>
+        <form id="proposta" class="ficha">
+          <label>Nome da floricultura<input name="loja" maxlength="40" autocomplete="off" placeholder="Flor da Ana" /></label>
+          <label>Cidade<input name="cidade" maxlength="40" autocomplete="off" placeholder="Campinas" /></label>
+          <label>WhatsApp da loja, com DDD<input name="whats" type="tel" maxlength="20" autocomplete="off" placeholder="(19) 99999-9999" aria-describedby="nota-whats" /></label>
+          <p class="ficha__nota" id="nota-whats">Os pedidos de teste vão abrir uma conversa com esse número. Deixe em branco se ainda não falou com a loja.</p>
+          <label>Mensagem de abordagem<textarea name="mensagem" rows="7"></textarea></label>
+          <div class="ficha__acoes">
+            <button type="button" data-copiar="link">Copiar link</button>
+            <button type="button" data-copiar="mensagem">Copiar mensagem</button>
+            <a data-enviar target="_blank" rel="noopener">Abrir no WhatsApp</a>
+          </div>
+          <output data-aviso></output>
+        </form>
+      </section>
+      <section class="bancada__celular" aria-label="Prévia no celular">
+        <iframe title="Prévia do site da floricultura" src="about:blank"></iframe>
+      </section>
+    </main>
+  </body>
+</html>
+<!-- RNCWEB: ferramenta de venda, não vai no menu do site -->

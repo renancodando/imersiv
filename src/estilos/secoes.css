@@ -1,0 +1,142 @@
+/* ---------- cartão ---------- */
+.recado {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(2rem, 6vw, 7rem); align-items: center;
+  padding: var(--respiro) var(--margem);
+  background: var(--papel); transition: background-color 0.9s;
+}
+.recado__texto {
+  display: grid; gap: 1rem;
+  > p { max-width: 34rem; }
+  .campo { margin-top: 0.6rem; max-width: 36rem; }
+}
+.recado__conta { margin-top: -0.5rem; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.recado__ajuda { font-weight: 600; }
+.ideias {
+  display: grid; justify-items: start; gap: 0.45rem;
+  button {
+    min-height: 2.75rem; padding: 0.5rem 0.9rem; border: 0; border-radius: 0.4rem;
+    background: rgb(255 255 255 / 0.55); text-align: left; line-height: 1.35;
+    transition: background-color 0.2s;
+    &:hover { background: #fff; }
+  }
+}
+.recado__mesa { container-type: inline-size; min-width: 0; }
+.papelzinho {
+  position: relative; display: grid; place-items: center; aspect-ratio: 7 / 5;
+  padding: 9cqi 8cqi 8cqi; background: #fff; rotate: -2.5deg;
+  box-shadow: 0 0.1rem 0.2rem rgb(20 57 43 / 0.14), 0 2rem 2.6rem -1.4rem rgb(20 57 43 / 0.42);
+  &::before {
+    content: ''; position: absolute; top: 4.5cqi; left: 50%; width: 3cqi; aspect-ratio: 1; border-radius: 50%;
+    background: var(--papel); translate: -50% 0; transition: background-color 0.9s;
+    box-shadow: inset 0 0.1rem 0.15rem rgb(20 57 43 / 0.35);
+  }
+}
+.papelzinho__letra {
+  width: 100%; font: 300 calc(6.1cqi * var(--aperto, 1))/1.95 var(--cursiva);
+  text-align: center; overflow-wrap: anywhere; white-space: pre-wrap;
+}
+/* a cursiva da escola ocupa muita altura: sem isso o cedilha some na linha de baixo */
+.papelzinho__letra span { padding: 0.35em 0; }
+.papelzinho__letra--exemplo { color: #5f776b; }
+
+/* ---------- entrega ---------- */
+.entrega {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(2.5rem, 6vw, 7rem);
+  padding: var(--respiro) var(--margem);
+}
+.entrega__consulta > p { max-width: 30rem; margin-top: 1rem; }
+.consulta { margin-top: 1.8rem; label { font-weight: 600; } }
+.consulta__linha {
+  display: flex; flex-wrap: wrap; gap: 0.6rem; max-width: 30rem; margin-top: 0.4rem;
+  input {
+    flex: 1 1 9rem; min-width: 0; min-height: 3.6rem; padding: 0.4rem 1rem;
+    border: 2px solid var(--tinta); border-radius: 0.5rem; background: #fff;
+    font: 400 1.6rem/1 var(--letreiro); letter-spacing: 0.02em;
+    &::placeholder { color: #8fa399; opacity: 1; }
+  }
+  .botao { flex: 0 1 auto; min-height: 3.6rem; }
+}
+.consulta__resposta { display: block; min-height: 3.2em; margin-top: 0.9rem; font-weight: 600; font-size: 1.1rem; }
+.combinados {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 2rem clamp(1.5rem, 3vw, 3rem); align-content: center;
+  dt { font: 400 1.4rem/1.2 var(--letreiro); }
+  dd { margin-top: 0.4rem; color: var(--tinta-media); }
+}
+
+/* ---------- loja ---------- */
+.casa {
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(1.5rem, 3vw, 3.5rem);
+  padding: 0 var(--margem) var(--respiro);
+}
+.casa__foto img { width: 100%; height: 100%; object-fit: cover; border-radius: 0.35rem; }
+.casa__foto--grande { grid-column: 1 / span 7; grid-row: 1 / span 2; min-height: 24rem; }
+.casa__foto--pequena { grid-column: 8 / -1; aspect-ratio: 16 / 9; }
+.casa__texto {
+  grid-column: 8 / -1; display: grid; gap: 1.2rem; align-content: start;
+  address { font-style: normal; font-weight: 600; a { display: inline-block; padding: 0.5rem 0; } }
+}
+.horarios {
+  width: 100%; max-width: 24rem; border-collapse: collapse; font-variant-numeric: tabular-nums;
+  caption { padding-bottom: 0.4rem; text-align: left; font-weight: 650; }
+  th, td { padding: 0.32rem 0.6rem; font-weight: 400; }
+  th { text-align: left; }
+  td { text-align: right; }
+  [aria-current] > * { background: var(--papel); font-weight: 650; }
+}
+.elogios {
+  grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 2rem clamp(1.5rem, 4vw, 4rem); margin-top: clamp(1rem, 3vw, 3rem);
+  blockquote p { font: 400 clamp(1.2rem, 1rem + 0.6vw, 1.6rem)/1.35 var(--letreiro); }
+  footer { margin-top: 0.8rem; color: var(--tinta-media); }
+}
+.elogios__nota { grid-column: 1 / -1; font-size: 0.9rem; color: var(--tinta-media); }
+
+/* ---------- eventos ---------- */
+.eventos {
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center;
+  background: var(--tinta); color: #fff;
+  img { width: 100%; height: 100%; max-height: 46rem; object-fit: cover; object-position: 50% 30%; }
+  div { display: grid; justify-items: start; gap: 1.4rem; padding: var(--respiro) var(--margem) var(--respiro) clamp(1.5rem, 7vw, 8rem); }
+  p { max-width: 34rem; font-size: 1.1rem; }
+  .botao { border-color: #fff; background: #fff; color: var(--tinta); &:hover { background: transparent; color: #fff; } }
+  :focus-visible { outline-color: #fff; }
+}
+
+/* ---------- dúvidas ---------- */
+.duvidas {
+  display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 2rem clamp(2rem, 6vw, 7rem);
+  padding: var(--respiro) var(--margem);
+  details { border-bottom: 1.5px solid var(--linha); interpolate-size: allow-keywords; }
+  details::details-content { height: 0; overflow: clip; transition: height 0.35s, content-visibility 0.35s allow-discrete; }
+  details[open]::details-content { height: auto; }
+  summary {
+    display: flex; justify-content: space-between; gap: 1rem; padding: 1.1rem 0;
+    cursor: pointer; font-weight: 650; font-size: 1.12rem; list-style: none;
+    &::-webkit-details-marker { display: none; }
+    &::after { content: '+'; font: 400 1.6rem/1 var(--letreiro); transition: rotate 0.3s; }
+    [open] > &::after { rotate: 45deg; }
+  }
+  details p { max-width: 42rem; padding-bottom: 1.3rem; color: var(--tinta-media); }
+}
+
+/* ---------- rodapé · RNCWEB assina aqui e no código ---------- */
+.rodape {
+  display: grid; justify-items: start; gap: 0.8rem; padding: clamp(3rem, 6vw, 6rem) var(--margem) 2rem;
+  background: var(--papel); transition: background-color 0.9s;
+}
+.rodape__nome { max-width: 100%; font: 400 clamp(2.6rem, 11vw, 11rem)/0.98 var(--letreiro); overflow-wrap: anywhere; text-wrap: balance; }
+.rodape__links { display: flex; flex-wrap: wrap; gap: 0 1.6rem; font-weight: 600; a { padding: 0.6rem 0; } }
+.assinatura {
+  margin-top: 1.5rem; font-size: 0.92rem;
+  strong { margin-left: 0.35rem; padding: 0.3rem 0.6rem; border-radius: 0.3rem; background: var(--tinta); color: #fff; letter-spacing: 0.01em; }
+  span { color: #ffa14a; }
+}
+
+@media (width < 860px) {
+  .recado, .entrega, .eventos, .duvidas { grid-template-columns: minmax(0, 1fr); }
+  .casa { display: flex; flex-direction: column; }
+  .casa__foto--grande { min-height: 0; aspect-ratio: 4 / 3; }
+  .casa__texto { order: -1; }
+  .eventos img { max-height: 70svh; }
+  .eventos div { padding: 2.5rem var(--margem) 3.5rem; }
+}

@@ -1,0 +1,25 @@
+{
+  "name": "rncweb-floricultura-seda",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "author": "RNCWEB",
+  "description": "Loja virtual para floriculturas com pedido pelo WhatsApp",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "teste": "node --test testes/*.teste.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  },
+  "dependencies": {
+    "@fontsource-variable/hanken-grotesk": "^5.3.1",
+    "@fontsource-variable/playwrite-br": "^5.3.1",
+    "@fontsource/yeseva-one": "^5.3.1",
+    "qrcode-generator": "^2.0.4"
+  }
+}

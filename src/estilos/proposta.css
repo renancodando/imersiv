@@ -1,0 +1,47 @@
+@import '@fontsource-variable/hanken-grotesk/wght.css';
+
+/* aqui quem aparece é a RNCWEB: azul fundo e laranja, sem pétala nenhuma */
+:root { --fundo: #071424; --painel: #10233b; --laranja: #ff9a3d; --claro: #eef3f9; }
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--fundo); color: var(--claro); font: 400 1rem/1.55 'Hanken Grotesk Variable', system-ui, sans-serif; }
+
+.bancada {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: clamp(2rem, 6vw, 7rem); align-items: center;
+  max-width: 82rem; min-height: 100svh; margin: 0 auto; padding: clamp(1.2rem, 4vw, 4rem);
+}
+.logo { margin: 0; font-size: 1.5rem; font-weight: 850; letter-spacing: -0.03em; span { color: var(--laranja); } }
+h1 { max-width: 16ch; margin: 1.2rem 0 0.8rem; font-size: clamp(2rem, 1.3rem + 2.6vw, 3.6rem); font-weight: 750; line-height: 1.05; letter-spacing: -0.03em; text-wrap: balance; }
+h1 + p { max-width: 34rem; margin: 0; color: #b9c7d8; }
+
+.ficha {
+  display: grid; gap: 1rem; max-width: 34rem; margin-top: 2rem;
+  label { display: grid; gap: 0.35rem; font-weight: 600; }
+  input, textarea {
+    width: 100%; min-height: 3rem; padding: 0.65rem 0.9rem; border: 1.5px solid #4d6583; border-radius: 0.5rem;
+    background: var(--painel); color: inherit; font: inherit; font-weight: 400; font-size: max(1rem, 16px); resize: vertical;
+    &::placeholder { color: #8ea3bc; opacity: 1; }
+  }
+}
+.ficha__nota { margin: -0.6rem 0 0; color: #b9c7d8; font-size: 0.9rem; }
+.ficha__acoes {
+  display: flex; flex-wrap: wrap; gap: 0.6rem;
+  button, a {
+    display: inline-grid; place-items: center; min-height: 3rem; padding: 0.5rem 1.2rem; border: 1.5px solid #4d6583; border-radius: 0.5rem;
+    background: none; color: inherit; font: inherit; font-weight: 650; text-decoration: none; cursor: pointer;
+    &:hover { border-color: var(--claro); }
+  }
+  a { border-color: var(--laranja); background: var(--laranja); color: var(--fundo); }
+}
+output { min-height: 1.5em; color: var(--laranja); overflow-wrap: anywhere; }
+:focus-visible { outline: 3px solid var(--laranja); outline-offset: 3px; }
+
+.bancada__celular {
+  width: min(24.5rem, 100%); height: min(50rem, 88svh); padding: 0.7rem; border-radius: 2.6rem; background: #000; box-shadow: 0 0 0 1.5px #3a4f6b;
+  iframe { display: block; width: 100%; height: 100%; border: 0; border-radius: 2rem; background: #fff; }
+}
+
+/* RNCWEB */
+@media (width < 900px) {
+  .bancada { grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .bancada__celular { justify-self: center; }
+}
