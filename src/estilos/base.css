@@ -1,13 +1,12 @@
 :root {
-  --tinta: #12233f;
-  --tinta-media: #475673;
-  /* azul de fundo porque quase nenhuma flor é azul. Vermelha, branca, amarela, todas saltam */
-  --ceu: #bcd3f7;
-  --ceu-claro: #e8f0fc;
-  --carmim: #c30f3c;
-  --carmim-escuro: #970a2c;
+  --tinta: #153b2c;
+  --tinta-media: #425d50;
+  --ceu: #cfe3c5;
+  --ceu-claro: #f1f6ec;
+  --carmim: #9b392d;
+  --carmim-escuro: #79271d;
   --folha: #0b6b41;
-  --linha: #cfd8e6;
+  --linha: #cddacb;
   --letra: 'Gabarito Variable', system-ui, sans-serif;
   --cursiva: 'Playwrite BR Variable', 'Segoe Script', cursive;
   --margem: clamp(1rem, 4vw, 5rem);
@@ -110,3 +109,6 @@ p { text-wrap: pretty; }
 }
 
 /* RNCWEB */
+
+.topo .marca {font-size:clamp(1rem,4vw,1.85rem);line-height:1.12}
+#encomendas {scroll-margin-top:7rem}
