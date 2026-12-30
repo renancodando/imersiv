@@ -4,13 +4,13 @@ import type { HorarioDia, Zona } from '../nucleo/tipos.ts'
 export const loja = {
   // false quando virar site de cliente: some o aviso de demonstração e o Google passa a indexar
   demonstracao: true,
-  nome: 'RNC Flores',
-  cidade: 'São Paulo',
-  estado: 'SP',
-  endereco: 'Rua das Camélias, 120, Centro',
+  nome: 'Toque Especial',
+  cidade: 'Lajeado',
+  estado: 'RS',
+  endereco: 'BR-386, km 340, 7920, Conventos',
   site: '',
   // só números, com 55 e DDD. Vazio, o pedido abre no WhatsApp de quem está testando
-  whatsapp: '',
+  whatsapp: '5551983280136',
   instagram: '',
   // sai no rodapé. Loja sem CNPJ à vista perde cliente desconfiado
   cnpj: '',
