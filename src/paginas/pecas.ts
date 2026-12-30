@@ -12,7 +12,7 @@ const linkDeFiltro = (consulta: string, nome: string) => `<a href="/?${consulta}
 
 const htmlTopo = (loja: Loja) => `
   <a class="pular" href="#conteudo">Pular o menu</a>
-  <aside class="aviso" aria-label="Prazo de entrega"><p data-promessa>Entrega no mesmo dia em ${limpar(loja.cidade)}</p><p class="aviso__extra" data-data-especial></p></aside>
+  <aside class="aviso" aria-label="Demonstração"><p data-promessa>Prévia · Fotos, valores e entregas ilustrativos</p><p class="aviso__extra" data-data-especial></p></aside>
   <header class="topo">
     <button class="topo__menu" type="button" popovertarget="menu" aria-label="Abrir menu">${icone('menu')}</button>
     <a class="marca" href="/">${limpar(loja.nome)}</a>
@@ -27,7 +27,7 @@ const htmlTopo = (loja: Loja) => `
     <button class="fechar menu__fechar" type="button" popovertarget="menu" popovertargetaction="hide" aria-label="Fechar menu">${icone('fechar')}</button>
     <div>${tipos.map((t) => linkDeFiltro(`tipo=${t.id}`, t.nome)).join('')}</div>
     <div>${ocasioes.map((o) => linkDeFiltro(`ocasiao=${o.id}`, o.nome)).join('')}</div>
-    <div><a href="/#encomendas">Coroas e eventos</a><a href="/#loja">A loja</a></div>
+    <div><a href="/#encomendas">Paisagismo</a><a href="/#loja">A loja</a></div>
   </nav>`
 
 const htmlRodape = (loja: Loja, assunto: string) => `
@@ -41,9 +41,9 @@ const htmlRodape = (loja: Loja, assunto: string) => `
     <nav aria-label="Atendimento"><h2>Atendimento</h2>
       <a target="_blank" rel="noopener" href="${linkWhatsapp(loja.whatsapp, 'Oi! Vim pelo site e queria uma ajuda.')}">WhatsApp</a>
       ${loja.instagram ? `<a target="_blank" rel="noopener" href="https://instagram.com/${limpar(loja.instagram)}">Instagram</a>` : ''}
-      <a href="/#duvidas">Dúvidas</a><a href="/#loja">Endereço e horários</a>
+      <a href="/#encomendas">Orçamentos</a><a href="/#loja">Endereço e horários</a>
     </nav>
-    <div><h2>Pagamento</h2><p>Pix, cartão de crédito${loja.parcelas.maximo > 1 ? ` em até ${loja.parcelas.maximo}x sem juros` : ''} e dinheiro. Você só paga depois que a loja confirma o pedido.</p></div>
+    <div><h2>Orçamentos</h2><p>Confirme preços, pagamento e disponibilidade pelo WhatsApp da Toque Especial.</p></div>
     <a class="zap" target="_blank" rel="noopener" href="${linkWhatsapp(loja.whatsapp, assunto)}" aria-label="Falar com a florista no WhatsApp">${icone('whatsapp')}</a>
     <p class="assinatura">${loja.demonstracao ? 'Demonstração criada pela' : 'Site criado pela'} <strong>RNC<span>WEB</span></strong>${loja.demonstracao ? ' <a href="/painel">Ver o painel da loja</a>' : ''}</p>
   </footer>`
