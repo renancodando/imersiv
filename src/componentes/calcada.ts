@@ -27,8 +27,8 @@ const baldesCheios = () => tipos.filter((t) => Number.isFinite(menorPreco(t.id))
 export const htmlCalcada = (l: Loja) => `
   <section class="calcada" id="inicio" aria-labelledby="titulo-inicio">
     <div class="calcada__frase">
-      <h1 id="titulo-inicio">Flores para entregar <span data-quando>hoje</span> em ${limpar(l.cidade)}</h1>
-      <p>Montadas na hora. Você aprova a foto antes de o buquê sair.</p>
+      <h1 id="titulo-inicio">Floricultura e paisagismo em ${limpar(l.cidade)}</h1>
+      <p>Da primeira planta na varanda ao jardim inteiro. <a href="#encomendas" style="text-decoration:underline">Planeje seu jardim</a></p>
     </div>
     <form class="achador" data-achador aria-label="Achar flores">
       <label>Ocasião<select name="ocasiao">${opcao('', 'Todas')}${ocasioes.map((o) => opcao(o.id, o.nome)).join('')}</select></label>
