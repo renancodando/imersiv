@@ -8,7 +8,7 @@ import { loja } from './dados/loja.ts'
 import { voarParaSacola } from './efeitos/voo.ts'
 import { lerDemonstracao } from './nucleo/demonstracao.ts'
 import { reenviarPendentes } from './nucleo/envio.ts'
-import { expediente, promessa, proximaDataEspecial, relogioDaLoja } from './nucleo/entrega.ts'
+import { expediente, promessa, relogioDaLoja } from './nucleo/entrega.ts'
 import { personalizar } from './nucleo/personaliza.ts'
 import { acharProduto, adicionar, aoMudar, recuperar } from './nucleo/sacola.ts'
 import { busca, buscaTodos } from './nucleo/util.ts'
@@ -48,13 +48,9 @@ function naSacola(foto: Element | null, nome: string) {
 
 function atualizarRelogio() {
   const relogio = relogioDaLoja(loja.fuso)
-  const { hoje, texto, resta } = promessa(loja, relogio)
-  busca('[data-promessa]')!.textContent = resta ? `${texto}. Faltam ${resta}` : texto
-  const especial = proximaDataEspecial(relogio.data)
-  busca('[data-data-especial]')!.textContent = especial
-    ? `${especial.nome} é dia ${especial.data.split('-').reverse().slice(0, 2).join('/')}. Encomendas abertas`
-    : ''
-
+  const { hoje } = promessa(loja, relogio)
+  busca('[data-promessa]')!.textContent = 'Prévia · Fotos, valores e entregas ilustrativos'
+  busca('[data-data-especial]')!.textContent = 'Toque Especial • Lajeado, RS'
   const dia = primeiroDia()
   for (const alvo of buscaTodos('[data-chega]')) alvo.textContent = dia ? `Chega ${dia}` : 'Entrega a combinar'
   const quando = busca('[data-quando]')
